@@ -1621,5 +1621,221 @@ npm install axios
 # Installing development tooling:
 npm install -D tailwindcss @types/react
 \`\`\``
+  },
+  {
+    id: 'react-53',
+    section: 'react-js',
+    number: 53,
+    question: 'What are the major new features introduced in React 19?',
+    answer: `**React 19** introduces a major shift toward built-in async state management, automatic compiler optimizations, and simplified ergonomics:
+
+1. **React Compiler (Automatic Memoization)**:
+   - Automatically memoizes components and hooks at build time, eliminating most manual \`useMemo\`, \`useCallback\`, and \`React.memo\` boilerplate.
+2. **Actions & Async Transitions**:
+   - \`startTransition\` now natively supports \`async\` functions, automatically tracking pending states, errors, and optimistic updates.
+3. **New Hooks**:
+   - \`useActionState\`: Manages form/action state, pending status, and returned results.
+   - \`useFormStatus\`: Lets child components read the status of a parent \`<form>\` without prop drilling.
+   - \`useOptimistic\`: Renders optimistic UI immediately while an async mutation is in flight.
+4. **The \`use()\` API**:
+   - Reads Promises (with Suspense) and Context conditionally inside loops or \`if\` blocks.
+5. **\`ref\` as a Standard Prop**:
+   - Function components accept \`ref\` directly in props, deprecating \`React.forwardRef\`.
+6. **Native Document Metadata & Resource Preloading**:
+   - \`<title>\`, \`<meta>\`, and \`<link>\` tags rendered inside components are automatically hoisted to \`<head>\`.
+   - New APIs: \`preload\`, \`preinit\`, \`prefetchDNS\`, \`preconnect\`.
+
+\`\`\`jsx
+// React 19: Document Metadata & ref as a prop in one component
+function ProductPage({ product, inputRef }) {
+  return (
+    <article>
+      <title>{product.name} | Store</title>
+      <meta name="description" content={product.summary} />
+      <input ref={inputRef} defaultValue={product.name} />
+    </article>
+  );
+}
+\`\`\`
+
+👉 Interview Tip: Emphasize that React 19's **Actions** + **useOptimistic** + **React Compiler** solve the two biggest historical pain points in React: async form/mutation boilerplate and manual re-render memoization.`
+  },
+  {
+    id: 'react-54',
+    section: 'react-js',
+    number: 54,
+    question: 'How do React 19 Actions, useActionState, and useFormStatus work together?',
+    answer: `In React 19, **Actions** are async functions passed to \`<form action={fn}>\` or \`startTransition\`. React automatically handles pending state, error boundaries, and sequential execution.
+
+- **\`useActionState(actionFn, initialState)\`**: Returns \`[state, formAction, isPending]\`.
+- **\`useFormStatus()\`**: Called inside a child component of \`<form>\` to read \`{ pending, data, method, action }\` without passing props down.
+
+\`\`\`jsx
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" disabled={pending}>
+      {pending ? 'Saving...' : 'Save Profile'}
+    </button>
+  );
+}
+
+async function updateNameAction(prevState, formData) {
+  const name = formData.get('name');
+  if (!name || name.length < 3) {
+    return { error: 'Name must be at least 3 characters.' };
+  }
+  await new Promise((r) => setTimeout(r, 800));
+  return { success: true, message: \`Updated to \${name}\` };
+}
+
+export function ProfileForm() {
+  const [state, formAction, isPending] = useActionState(updateNameAction, null);
+
+  return (
+    <form action={formAction}>
+      <input name="name" placeholder="Enter name" disabled={isPending} />
+      <SubmitButton />
+      {state?.error && <p style={{ color: 'red' }}>{state.error}</p>}
+      {state?.success && <p style={{ color: 'green' }}>{state.message}</p>}
+    </form>
+  );
+}
+\`\`\`
+
+📌 Note: \`useFormStatus\` only tracks the status of a **parent** \`<form>\`, not a \`<form>\` rendered in the same component.`
+  },
+  {
+    id: 'react-55',
+    section: 'react-js',
+    number: 55,
+    question: 'How does useOptimistic work in React 19?',
+    answer: `**\`useOptimistic(state, updateFn)\`** lets you show an immediate, optimistic UI state while an async Action is still in progress. If the async request fails or finishes, React automatically reconciles back to the real source-of-truth state.
+
+\`\`\`jsx
+import { useOptimistic, useState } from 'react';
+
+export function TodoList() {
+  const [todos, setTodos] = useState([{ id: 1, text: 'Learn React 19', sending: false }]);
+
+  const [optimisticTodos, addOptimisticTodo] = useOptimistic(
+    todos,
+    (currentTodos, newText) => [
+      ...currentTodos,
+      { id: Date.now(), text: newText, sending: true }
+    ]
+  );
+
+  async function handleAdd(formData) {
+    const text = formData.get('todo');
+    addOptimisticTodo(text); // 1. Instant UI update
+
+    // 2. Simulate server request
+    const saved = await new Promise((resolve) =>
+      setTimeout(() => resolve({ id: Date.now(), text, sending: false }), 1000)
+    );
+    setTodos((prev) => [...prev, saved]); // 3. Commit real state
+  }
+
+  return (
+    <div>
+      <form action={handleAdd}>
+        <input name="todo" required />
+        <button type="submit">Add</button>
+      </form>
+      <ul>
+        {optimisticTodos.map((t) => (
+          <li key={t.id} style={{ opacity: t.sending ? 0.5 : 1 }}>
+            {t.text} {t.sending && '(Sending...)'}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+\`\`\`
+
+👉 Interview Tip: \`useOptimistic\` must be called inside an async Transition or Form Action; otherwise React will warn that an optimistic state update occurred outside a transition.`
+  },
+  {
+    id: 'react-56',
+    section: 'react-js',
+    number: 56,
+    question: 'What is the new use() API in React 19 and how does it differ from Hooks?',
+    answer: `**\`use(resource)\`** is a new React 19 API that reads the value of a **Promise** or **Context** during render.
+
+Unlike traditional Hooks (\`useState\`, \`useContext\`), **\`use()\` can be called conditionally** inside \`if\` statements, \`for\` loops, and early returns.
+
+1. **With a Promise**: React suspends the component until the Promise resolves, integrating seamlessly with \`<Suspense>\` and \`<ErrorBoundary>\`.
+2. **With Context**: Replaces \`useContext\` when you need conditional context reads.
+
+\`\`\`jsx
+import { use, Suspense } from 'react';
+import { ThemeContext } from './ThemeContext';
+
+function UserProfile({ userPromise, showTheme }) {
+  // Conditional Context read (illegal with useContext, valid with use!)
+  const theme = showTheme ? use(ThemeContext) : 'light';
+
+  // Suspends until userPromise resolves
+  const user = use(userPromise);
+
+  return (
+    <div className={theme}>
+      <h3>{user.name}</h3>
+      <p>{user.email}</p>
+    </div>
+  );
+}
+
+export default function App({ userPromise }) {
+  return (
+    <Suspense fallback={<p>Loading user...</p>}>
+      <UserProfile userPromise={userPromise} showTheme={true} />
+    </Suspense>
+  );
+}
+\`\`\`
+
+📌 Note: Do **not** create the Promise inside the render function itself (e.g., \`use(fetch(...))\`), or it will recreate a new Promise on every render. Pass a cached Promise or one created in a parent/Server Component.`
+  },
+  {
+    id: 'react-57',
+    section: 'react-js',
+    number: 57,
+    question: 'How does ref as a prop work in React 19 and how does React Compiler optimize components?',
+    answer: `### 1. \`ref\` as a Standard Prop (No more \`forwardRef\`)
+In React 19, function components receive \`ref\` directly as a regular prop. \`React.forwardRef\` is no longer needed and will be deprecated in future versions.
+
+\`\`\`jsx
+// React 18 (Old)
+const OldInput = React.forwardRef((props, ref) => <input ref={ref} {...props} />);
+
+// React 19 (New)
+function CustomInput({ placeholder, ref }) {
+  return <input ref={ref} placeholder={placeholder} className="styled-input" />;
+}
+\`\`\`
+
+### 2. \`ref\` Cleanup Functions
+React 19 also supports returning a **cleanup function** from a \`ref\` callback, similar to \`useEffect\`:
+
+\`\`\`jsx
+<div
+  ref={(node) => {
+    const observer = new ResizeObserver(() => {});
+    if (node) observer.observe(node);
+    return () => observer.disconnect(); // Cleanup on unmount!
+  }}
+/>
+\`\`\`
+
+### 3. React Compiler
+The **React Compiler** is an opt-in build-time Babel/SWC plugin that analyzes component data flow and automatically inserts fine-grained memoization, meaning you rarely need \`useMemo\`, \`useCallback\`, or \`React.memo\` anymore.
+
+👉 Interview Tip: Even with React Compiler, following the **Rules of React** (pure renders, immutable state/props) is strictly required so the compiler can safely optimize your components.`
   }
 ];

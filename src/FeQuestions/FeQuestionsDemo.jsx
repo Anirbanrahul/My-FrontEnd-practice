@@ -4,6 +4,55 @@ import FormattedAnswer from './FormattedAnswer';
 import PdfPasscodeModal from './PdfPasscodeModal';
 import './FeQuestions.css';
 
+// Format question text so inline code snippets in output/code questions render cleanly on multiple lines
+function FormattedQuestion({ text }) {
+  if (!text) return null;
+
+  if (text.includes('```')) {
+    const parts = text.split(/(```[\s\S]*?```)/g);
+    return (
+      <div className="q-text-formatted">
+        {parts.map((part, idx) => {
+          if (part.startsWith('```') && part.endsWith('```')) {
+            const code = part.replace(/^```[a-zA-Z]*\n?/, '').replace(/```$/, '').trim();
+            return (
+              <pre key={idx} className="q-code-block">
+                <code>{code}</code>
+              </pre>
+            );
+          }
+          return part.trim() ? <div key={idx} className="q-prompt-line">{part.trim()}</div> : null;
+        })}
+      </div>
+    );
+  }
+
+  const colonMatch = text.match(/^([^:]{3,60}:)\s*(.+)$/);
+  if (colonMatch) {
+    const prompt = colonMatch[1];
+    const rest = colonMatch[2];
+    const looksLikeCode = /[;{}]|\b(function|const|let|var|console\.log|setTimeout|Promise|async|await)\b|=>/.test(rest);
+    if (looksLikeCode) {
+      const formattedCode = rest
+        .replace(/;\s*/g, ';\n')
+        .replace(/\{\s*/g, '{\n  ')
+        .replace(/\s*\}/g, '\n}')
+        .replace(/\n\s*\n/g, '\n')
+        .trim();
+      return (
+        <div className="q-text-formatted">
+          <div className="q-prompt-line">{prompt}</div>
+          <pre className="q-code-block">
+            <code>{formattedCode}</code>
+          </pre>
+        </div>
+      );
+    }
+  }
+
+  return <h3 className="q-text">{text}</h3>;
+}
+
 const FeQuestionsDemo = () => {
   const [activeSection, setActiveSection] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
@@ -141,7 +190,7 @@ const FeQuestionsDemo = () => {
               <div className="card-header" onClick={() => toggleExpand(q.id)}>
                 <div className="header-title-row">
                   <span className="q-num">#{q.number}</span>
-                  <h3 className="q-text">{q.question}</h3>
+                  <FormattedQuestion text={q.question} />
                 </div>
 
                 <div className="header-actions" onClick={(e) => e.stopPropagation()}>

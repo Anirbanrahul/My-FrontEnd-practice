@@ -272,15 +272,16 @@ body {
 /* Main Content Area */
 .main-content {
   flex: 1;
-  padding: 2rem;
-  max-width: 1000px;
+  padding: 1.5rem 2rem;
+  max-width: 100%;
+  width: 100%;
   margin: 0 auto;
   overflow-y: auto;
   transition: max-width 0.25s ease, padding 0.25s ease;
 }
 
 .main-content.expanded {
-  max-width: 1400px;
+  max-width: 100%;
   width: 100%;
 }
 

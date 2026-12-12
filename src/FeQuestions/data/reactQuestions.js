@@ -187,30 +187,31 @@ export function UserProfile() {
     section: 'react-js',
     number: 7,
     question: 'What is the purpose of callback function as an argument of setState()?',
-    answer: `In React Class Components, \`this.setState(updater, callback)\` accepts an optional second argument: a **callback function** that executes **asynchronously after the state update has been committed to the DOM and the component has re-rendered**.
-
-### Why It Exists:
-- Because \`setState\` is asynchronous, inspecting \`this.state\` immediately after calling \`setState()\` reads the old, stale state.
-- The callback guarantees that \`this.state\` reflects the updated values and the DOM is fresh.
-
-\`\`\`javascript
-// Class Component Pattern
-this.setState({ score: this.state.score + 10 }, () => {
-  console.log("Updated score confirmed:", this.state.score);
-  this.saveScoreToBackend(this.state.score);
-});
-\`\`\`
-
-### Functional Components Equivalent (\`useEffect\`):
-In modern functional components with \`useState\`, there is no callback argument in \`setCount(val)\`. Instead, you use **\`useEffect\`** with the state variable in the dependency array:
+    answer: `In modern **Functional Components**, \`useState\` setters do **not** take a callback argument. Instead, you run post-render side effects with **\`useEffect\`** (which runs after React commits the updated state to the DOM):
 
 \`\`\`jsx
-const [score, setScore] = useState(0);
+import { useState, useEffect } from 'react';
 
-useEffect(() => {
-  console.log("Score updated in DOM:", score);
-}, [score]); // Fires whenever score changes
-\`\`\``
+export function ScoreBoard() {
+  const [score, setScore] = useState(0);
+
+  useEffect(() => {
+    if (score > 0) {
+      console.log('Updated score committed to DOM:', score);
+    }
+  }, [score]); // Fires after score updates and DOM commits
+
+  return (
+    <button onClick={() => setScore((prev) => prev + 10)}>
+      Score: {score} (+10)
+    </button>
+  );
+}
+\`\`\`
+
+### Legacy Class Component Context:
+- In older Class Components, \`this.setState(updater, callback)\` accepted a second argument callback because \`this.state\` was mutated asynchronously; the callback guaranteed \`this.state\` reflected the committed update:
+  \`this.setState((prev) => ({ score: prev.score + 10 }), () => console.log(this.state.score));\``
   },
   {
     id: 'react-8',
@@ -546,7 +547,31 @@ useEffect(() => {
 5. **\`componentDidUpdate(prevProps, prevState, snapshot)\`**: Execute side effects post-update.
 
 ### 3. Unmounting Phase (Component Removed from DOM):
-1. **\`componentWillUnmount()\`**: Cleanup timers, unsubscribe from stores, detach event listeners to prevent memory leaks.`
+1. **\`componentWillUnmount()\`**: Cleanup timers, unsubscribe from stores, detach event listeners to prevent memory leaks.
+
+### Modern Functional Component Equivalent (\`useEffect\`):
+In modern React, all three phases are handled declaratively inside functional components with \`useEffect\`:
+
+\`\`\`jsx
+import { useState, useEffect } from 'react';
+
+export function UserStatus({ userId }) {
+  const [online, setOnline] = useState(false);
+
+  // Mount + Update (runs when userId changes) + Unmount (cleanup)
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(\`/api/status/\${userId}\`, { signal: controller.signal })
+      .then((res) => res.json())
+      .then((data) => setOnline(data.online))
+      .catch(() => {});
+
+    return () => controller.abort(); // Cleanup on unmount or before next userId run
+  }, [userId]);
+
+  return <span>{online ? '🟢 Online' : '⚪ Offline'}</span>;
+}
+\`\`\``
   },
   {
     id: 'react-18',
@@ -740,45 +765,42 @@ export function FormWrapper() {
     section: 'react-js',
     number: 24,
     question: 'What are Error boundaries?',
-    answer: `An **Error Boundary** is a specialized React Class Component that catches JavaScript runtime errors anywhere in its child component tree during rendering, lifecycle methods, and constructors, logging the error and displaying a declarative fallback UI instead of crashing the entire React app into a blank white screen.
+    answer: `An **Error Boundary** catches JavaScript runtime errors anywhere in its child component tree during rendering, displaying a declarative fallback UI instead of crashing the entire React app into a blank white screen.
 
-### The 2 Lifecycle Methods:
-1. **\`static getDerivedStateFromError(error)\`**: Updates component state to render a fallback UI.
-2. **\`componentDidCatch(error, errorInfo)\`**: Logs error diagnostics to monitoring services (e.g. Sentry, Datadog).
+### Modern Functional Usage (\`react-error-boundary\`):
+React's built-in Error Boundary primitive still relies on \`getDerivedStateFromError\` / \`componentDidCatch\` under the hood, so modern functional apps wrap it cleanly with **\`react-error-boundary\`**:
 
 \`\`\`jsx
-import React, { Component } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 
-export class ErrorBoundary extends Component {
-  constructor(props) {
-    super(props);
-    this.state = { hasError: false, error: null };
-  }
+function ErrorFallback({ error, resetErrorBoundary }) {
+  return (
+    <div role="alert" className="error-fallback">
+      <h3>Something went wrong</h3>
+      <pre>{error.message}</pre>
+      <button onClick={resetErrorBoundary}>Try Again</button>
+    </div>
+  );
+}
 
-  static getDerivedStateFromError(error) {
-    return { hasError: true, error };
-  }
-
-  componentDidCatch(error, errorInfo) {
-    console.error("ErrorBoundary caught:", error, errorInfo);
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div className="error-fallback">
-          <h2>Something went wrong.</h2>
-          <button onClick={() => this.setState({ hasError: false })}>Try Again</button>
-        </div>
-      );
-    }
-    return this.props.children;
-  }
+export function Dashboard() {
+  return (
+    <ErrorBoundary
+      FallbackComponent={ErrorFallback}
+      onError={(error, info) => console.error('Logged:', error, info.componentStack)}
+      onReset={() => { /* reset app/query state */ }}
+    >
+      <AnalyticsWidget />
+    </ErrorBoundary>
+  );
 }
 \`\`\`
 
+### Under the Hood (Why a Class Primitive Exists):
+- React's core API provides **\`static getDerivedStateFromError(error)\`** (renders fallback UI) and **\`componentDidCatch(error, errorInfo)\`** (logs telemetry), which currently only exist on Class Components (hence libraries like \`react-error-boundary\` wrap a small class boundary for functional apps).
+
 📌 Note: **What Error Boundaries DO NOT Catch**:
-1. Errors inside Event Handlers (use standard \`try...catch\` instead).
+1. Errors inside Event Handlers (use standard \`try...catch\` or \`useErrorBoundary().showBoundary(err)\`).
 2. Asynchronous code (\`setTimeout\`, \`requestAnimationFrame\`).
 3. Server-Side Rendering (SSR) errors.
 4. Errors thrown inside the Error Boundary component itself.`
@@ -1623,7 +1645,7 @@ npm install -D tailwindcss @types/react
 \`\`\``
   },
   {
-    id: 'react-53',
+    id: 'react19-53',
     section: 'react-js',
     number: 53,
     question: 'What are the major new features introduced in React 19?',
@@ -1661,7 +1683,7 @@ function ProductPage({ product, inputRef }) {
 👉 Interview Tip: Emphasize that React 19's **Actions** + **useOptimistic** + **React Compiler** solve the two biggest historical pain points in React: async form/mutation boilerplate and manual re-render memoization.`
   },
   {
-    id: 'react-54',
+    id: 'react19-54',
     section: 'react-js',
     number: 54,
     question: 'How do React 19 Actions, useActionState, and useFormStatus work together?',
@@ -1709,7 +1731,7 @@ export function ProfileForm() {
 📌 Note: \`useFormStatus\` only tracks the status of a **parent** \`<form>\`, not a \`<form>\` rendered in the same component.`
   },
   {
-    id: 'react-55',
+    id: 'react19-55',
     section: 'react-js',
     number: 55,
     question: 'How does useOptimistic work in React 19?',
@@ -1761,7 +1783,7 @@ export function TodoList() {
 👉 Interview Tip: \`useOptimistic\` must be called inside an async Transition or Form Action; otherwise React will warn that an optimistic state update occurred outside a transition.`
   },
   {
-    id: 'react-56',
+    id: 'react19-56',
     section: 'react-js',
     number: 56,
     question: 'What is the new use() API in React 19 and how does it differ from Hooks?',
@@ -1803,7 +1825,7 @@ export default function App({ userPromise }) {
 📌 Note: Do **not** create the Promise inside the render function itself (e.g., \`use(fetch(...))\`), or it will recreate a new Promise on every render. Pass a cached Promise or one created in a parent/Server Component.`
   },
   {
-    id: 'react-57',
+    id: 'react19-57',
     section: 'react-js',
     number: 57,
     question: 'How does ref as a prop work in React 19 and how does React Compiler optimize components?',
@@ -1839,7 +1861,7 @@ The **React Compiler** is an opt-in build-time Babel/SWC plugin that analyzes co
 👉 Interview Tip: Even with React Compiler, following the **Rules of React** (pure renders, immutable state/props) is strictly required so the compiler can safely optimize your components.`
   },
   {
-    id: 'react-58',
+    id: 'react19-58',
     section: 'react-js',
     number: 58,
     question: 'How do React 18 & 19 Concurrent Features (useTransition, useDeferredValue) improve UI responsiveness?',
@@ -1880,7 +1902,7 @@ function SearchList({ items }) {
 **2. \`useDeferredValue\`**: Defers re-rendering a slow child component until the main UI thread is idle. In React 19, \`useDeferredValue(value, initialValue)\` also accepts an optional \`initialValue\` for the initial render.`
   },
   {
-    id: 'react-59',
+    id: 'react19-59',
     section: 'react-js',
     number: 59,
     question: 'How do React Server Components (RSC) and Server Actions ("use server" / "use client") work in React 19?',
@@ -1922,7 +1944,7 @@ export function CommentForm() {
 👉 Interview Tip: Arguments and return values passed across the \`'use server'\` / \`'use client'\` boundary must be **serializable** (plain objects, primitives, FormData — never functions or class instances).`
   },
   {
-    id: 'react-60',
+    id: 'react19-60',
     section: 'react-js',
     number: 60,
     question: 'How do Native Document Metadata and Resource Preloading APIs work in React 19?',
@@ -1956,7 +1978,7 @@ function CheckoutPage({ product }) {
 📌 Note: React automatically deduplicates identical metadata or preload requests across multiple renders.`
   },
   {
-    id: 'react-61',
+    id: 'react19-61',
     section: 'react-js',
     number: 61,
     question: 'What are the new Error Handling hooks (onUncaughtError, onCaughtError, onRecoverableError) in React 19?',
@@ -1988,7 +2010,7 @@ root.render(<App />);
 👉 Interview Tip: React 19 also cleans up **Hydration Mismatch** diffs in development, showing a single consolidated diff between server HTML and client output instead of multiple cryptic warnings.`
   },
   {
-    id: 'react-62',
+    id: 'react19-62',
     section: 'react-js',
     number: 62,
     question: 'How does React 19 improve Stylesheet Precedence and Custom Elements (Web Components) support?',

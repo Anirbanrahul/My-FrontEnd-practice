@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import VsCodeCodeBlock from '../components/VsCodeCodeBlock';
 
 const CopyButton = ({ code }) => {
   const [copied, setCopied] = useState(false);
@@ -81,9 +82,7 @@ const FormattedAnswer = ({ text }) => {
                 <span className="code-block-lang">JavaScript / Code Snippet</span>
                 <CopyButton code={block.content} />
               </div>
-              <pre className="code-block-content">
-                <code>{block.content}</code>
-              </pre>
+              <VsCodeCodeBlock code={block.content} maxHeight="440px" />
             </div>
           );
         }

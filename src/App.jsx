@@ -26,6 +26,7 @@ import TodoListDemo from './TodoList/TodoListDemo';
 import DataTableDemo from './DataTable/DataTableDemo';
 import FileExplorerDemo from './FileExplorer/FileExplorerDemo';
 import KanbanDemo from './KanbanBoard/KanbanDemo';
+import UndoRedoDemo from './UndoRedo/UndoRedoDemo';
 
 // New Interview Component Additions
 import NavbarDemo from './Navbar/NavbarDemo';
@@ -35,7 +36,6 @@ import CustomHooksDemo from './customHooks/CustomHooksDemo';
 import DsaPracticeDemo from './DsaPractice/DsaPracticeDemo';
 import FeQuestionsDemo from './FeQuestions/FeQuestionsDemo';
 import QuizDemo from './Quiz/QuizDemo';
-import StudyNudge from './StudyNudge/StudyNudge';
 
 import UiInternalView from './UiInternalView/UiInternalView';
 import UiCodeWrapper from './UiInternalView/UiCodeWrapper';
@@ -125,7 +125,6 @@ function App() {
             <Route path="/fe-questions" element={<FeQuestionsDemo />} />
             <Route path="/quiz" element={<QuizDemo />} />
             <Route path="/dsa-practice" element={<DsaPracticeDemo />} />
-            <Route path="/study-nudge" element={<StudyNudge />} />
             <Route path="/tabs" element={<UiCodeWrapper componentId="tabs"><TabView /></UiCodeWrapper>} />
             <Route path="/navbar-demo" element={<UiCodeWrapper componentId="navbar-demo"><NavbarDemo /></UiCodeWrapper>} />
             <Route path="/modal" element={<UiCodeWrapper componentId="modal"><ModalDemo /></UiCodeWrapper>} />
@@ -153,6 +152,7 @@ function App() {
             <Route path="/data-table" element={<UiCodeWrapper componentId="data-table"><DataTableDemo /></UiCodeWrapper>} />
             <Route path="/file-explorer" element={<UiCodeWrapper componentId="file-explorer"><FileExplorerDemo /></UiCodeWrapper>} />
             <Route path="/kanban" element={<UiCodeWrapper componentId="kanban"><KanbanDemo /></UiCodeWrapper>} />
+            <Route path="/undo-redo" element={<UiCodeWrapper componentId="undo-redo"><UndoRedoDemo /></UiCodeWrapper>} />
           </Routes>
         </main>
       </div>

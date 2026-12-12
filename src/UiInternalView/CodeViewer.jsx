@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import VsCodeCodeBlock from '../components/VsCodeCodeBlock';
 
 const CodeViewer = ({ item }) => {
   if (!item || !item.files || item.files.length === 0) {
@@ -19,9 +20,6 @@ const CodeViewer = ({ item }) => {
       setTimeout(() => setCopied(false), 2000);
     }).catch(err => console.error('Failed to copy code: ', err));
   };
-
-  const lines = rawCode.split('\n');
-  const filteredLines = lines.map((line, idx) => ({ line, lineNum: idx + 1 }));
 
   return (
     <div className="code-viewer-card">
@@ -60,23 +58,8 @@ const CodeViewer = ({ item }) => {
 
       {/* Code Content Area */}
       {isExpanded && (
-        <div className="code-viewer-body">
-          <pre className="code-pre">
-            <code>
-              {filteredLines.map(({ line, lineNum }) => {
-                const isMatching = searchTerm && line.toLowerCase().includes(searchTerm.toLowerCase());
-                return (
-                  <div
-                    key={lineNum}
-                    className={`code-line ${isMatching ? 'highlight-search' : ''}`}
-                  >
-                    <span className="line-number">{lineNum}</span>
-                    <span className="line-content">{line || ' '}</span>
-                  </div>
-                );
-              })}
-            </code>
-          </pre>
+        <div className="code-viewer-body" style={{ padding: 0 }}>
+          <VsCodeCodeBlock code={rawCode} searchTerm={searchTerm} maxHeight="550px" />
         </div>
       )}
 

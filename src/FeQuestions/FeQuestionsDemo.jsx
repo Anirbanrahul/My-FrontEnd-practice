@@ -117,7 +117,7 @@ const FeQuestionsDemo = () => {
             <span className="fe-header-badge">{ALL_FE_QUESTIONS.length} Core FE Questions & Answers</span>
           </div>
           <p className="fe-header-subtitle">
-            Comprehensive answers across React.js, JS Output, JS Theory & Scenarios, JS Problem Solving, HTML, CSS, JS Conceptual, DOM Events, Task-Based Design, Polyfills, Machine Coding & Performance.
+            Comprehensive answers across React.js, JS Output, JS Theory & Scenarios, JS Problem Solving, HTML, CSS, JS Conceptual, DOM Events, Task-Based Design, Polyfills, Machine Coding, Performance & AI-Driven Frontend.
           </p>
         </div>
 

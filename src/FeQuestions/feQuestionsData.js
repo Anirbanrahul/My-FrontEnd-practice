@@ -19,6 +19,7 @@ import {
   PDF_REACT_ARCHITECTURE_QUESTIONS
 } from './data/pdfMasterQuestions';
 import { ADVANCED_PERFORMANCE_QUESTIONS } from './data/advancedPerformanceQuestions';
+import { AI_FRONTEND_QUESTIONS } from './data/aiFrontendQuestions';
 
 const PDF_HTML = PDF_HTML_CSS_QUESTIONS.filter(q => q.section === 'html');
 const PDF_CSS = PDF_HTML_CSS_QUESTIONS.filter(q => q.section === 'css');
@@ -42,7 +43,8 @@ export const ALL_FE_QUESTIONS = [
   ...TASK_DESIGN_QUESTIONS,
   ...POLYFILL_QUESTIONS,
   ...MACHINE_CODING_QUESTIONS,
-  ...ALL_PERFORMANCE
+  ...ALL_PERFORMANCE,
+  ...AI_FRONTEND_QUESTIONS
 ];
 
 export const FE_SECTIONS = [
@@ -58,5 +60,6 @@ export const FE_SECTIONS = [
   { id: 'task-design', title: `🏗️ Task-Based Design (${TASK_DESIGN_QUESTIONS.length})`, count: TASK_DESIGN_QUESTIONS.length },
   { id: 'polyfills', title: `🛠️ Polyfills (${POLYFILL_QUESTIONS.length})`, count: POLYFILL_QUESTIONS.length },
   { id: 'machine-coding', title: `💻 Machine Coding (${MACHINE_CODING_QUESTIONS.length})`, count: MACHINE_CODING_QUESTIONS.length },
-  { id: 'performance', title: `🚀 Performance & Bar Raiser (${ALL_PERFORMANCE.length})`, count: ALL_PERFORMANCE.length }
+  { id: 'performance', title: `🚀 Performance & Bar Raiser (${ALL_PERFORMANCE.length})`, count: ALL_PERFORMANCE.length },
+  { id: 'ai-frontend', title: `🤖 AI-Driven Frontend (${AI_FRONTEND_QUESTIONS.length})`, count: AI_FRONTEND_QUESTIONS.length }
 ];

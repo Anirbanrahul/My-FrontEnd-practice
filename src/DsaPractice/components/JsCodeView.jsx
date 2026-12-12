@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import VsCodeCodeBlock from '../../components/VsCodeCodeBlock';
 
 const JsCodeView = ({ problem }) => {
   const [copied, setCopied] = useState(false);
@@ -20,9 +21,7 @@ const JsCodeView = ({ problem }) => {
         </button>
       </div>
 
-      <pre className="dsa-code-block">
-        <code>{problem.jsCode}</code>
-      </pre>
+      <VsCodeCodeBlock code={problem.jsCode} maxHeight="520px" />
 
       <div className="dsa-complexity-footer">
         <div><strong>Time:</strong> {problem.timeComplexity}</div>

@@ -9,7 +9,6 @@ export const COMPONENT_LIST = [
   { path: '/fe-questions', name: 'Front End Questions Practice', category: 'FE Bible', tag: '450+ Q&A' },
   { path: '/quiz', name: 'Frontend Speed Quiz', category: 'FE Bible', tag: '30s Timer/20Q' },
   { path: '/dsa-practice', name: 'DSA Visualizer Hub', category: 'DSA Practice', tag: '43 Problems' },
-  { path: '/study-nudge', name: 'Study & SMS Nudge', category: 'DSA Practice', tag: 'Daily Reminder' },
 
   // UI Components
   { path: '/tabs', name: 'Tabs', category: 'UI Components', tag: 'Basic' },
@@ -22,6 +21,7 @@ export const COMPONENT_LIST = [
   { path: '/accordion', name: 'Accordion', category: 'UI Components', tag: 'Collapse' },
   { path: '/star-rating', name: 'Star Rating', category: 'UI Components', tag: 'State' },
   { path: '/progress-bars', name: 'Progress Bars', category: 'UI Components', tag: 'Visual' },
+  { path: '/undo-redo', name: 'Undo / Redo State', category: 'UI Components', tag: 'History Stack' },
 
   // Data & Forms
   { path: '/nested-comments', name: 'Nested Comments', category: 'Data & Forms', tag: 'Tree/Recursion' },

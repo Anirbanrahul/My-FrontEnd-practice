@@ -12,6 +12,7 @@ import carouselDemoCode from '../ImageCarousel/CarouselDemo.jsx?raw';
 import accordionDemoCode from '../Accordion/AccordionDemo.jsx?raw';
 import starRatingCode from '../StarComp/StarRating.jsx?raw';
 import progressBarsDemoCode from '../ProgressBars/ProgressBarsDemo.jsx?raw';
+import undoRedoDemoCode from '../UndoRedo/UndoRedoDemo.jsx?raw';
 
 // Data & Forms
 import nestedCommentsDemoCode from '../NestedComments/NestedCommentsDemo.jsx?raw';
@@ -206,6 +207,22 @@ export const COMPONENT_REGISTRY = {
       'CSS clip-path or strokeDashoffset math for SVG circular progress bars',
       'Clamping percentage value between 0 and 100',
       'Sequential queue execution for multi-step progress bar sequences'
+    ]
+  },
+  'undo-redo': {
+    id: 'undo-redo',
+    name: 'Undo / Redo State',
+    path: '/undo-redo',
+    category: 'UI Components',
+    tag: 'History Stack',
+    description: 'Minimal interview-ready Undo/Redo state manager using a history array, index pointer, and slice-on-edit branching.',
+    files: [
+      { name: 'UndoRedoDemo.jsx', code: undoRedoDemoCode, language: 'jsx' }
+    ],
+    interviewNotes: [
+      'Two states: history array of snapshots + current index pointer',
+      'Derived booleans: canUndo = index > 0, canRedo = index < history.length - 1',
+      'Branching rule: history.slice(0, index + 1) discards stale redo states on new edits'
     ]
   },
 

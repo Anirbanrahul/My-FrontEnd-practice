@@ -31,6 +31,7 @@ import DigitalClockDemo from '../DigitalClock/DigitalClockDemo';
 import Stopwatch from '../StopWatch/Stopwatch';
 import TodoListDemo from '../TodoList/TodoListDemo';
 import KanbanDemo from '../KanbanBoard/KanbanDemo';
+import UndoRedoDemo from '../UndoRedo/UndoRedoDemo';
 
 const COMPONENT_MAP = {
   'tabs': TabView,
@@ -60,6 +61,7 @@ const COMPONENT_MAP = {
   'stopwatch': Stopwatch,
   'todo': TodoListDemo,
   'kanban': KanbanDemo,
+  'undo-redo': UndoRedoDemo,
 };
 
 const UiInternalView = () => {

@@ -1837,5 +1837,178 @@ React 19 also supports returning a **cleanup function** from a \`ref\` callback,
 The **React Compiler** is an opt-in build-time Babel/SWC plugin that analyzes component data flow and automatically inserts fine-grained memoization, meaning you rarely need \`useMemo\`, \`useCallback\`, or \`React.memo\` anymore.
 
 👉 Interview Tip: Even with React Compiler, following the **Rules of React** (pure renders, immutable state/props) is strictly required so the compiler can safely optimize your components.`
+  },
+  {
+    id: 'react-58',
+    section: 'react-js',
+    number: 58,
+    question: 'How do React 18 & 19 Concurrent Features (useTransition, useDeferredValue) improve UI responsiveness?',
+    answer: `In traditional React, every state update was synchronous and urgent, which could cause input typing or animations to stutter during heavy UI calculations.
+
+**1. \`useTransition\`**: Marks expensive state updates as **non-urgent (transitions)** so urgent events (like user keystrokes) remain instantly responsive. In React 19, \`startTransition\` also supports \`async\` functions (Async Transitions).
+
+\`\`\`jsx
+import React, { useState, useTransition } from 'react';
+
+function SearchList({ items }) {
+  const [query, setQuery] = useState('');
+  const [filteredList, setFilteredList] = useState(items);
+  const [isPending, startTransition] = useTransition();
+
+  const handleSearch = (e) => {
+    const nextVal = e.target.value;
+    // 1. Urgent update: Input updates immediately without lag
+    setQuery(nextVal);
+
+    // 2. Non-urgent background transition: Filtering 20,000 items
+    startTransition(() => {
+      const results = items.filter(item => item.name.toLowerCase().includes(nextVal.toLowerCase()));
+      setFilteredList(results);
+    });
+  };
+
+  return (
+    <div>
+      <input type="text" value={query} onChange={handleSearch} placeholder="Type fast..." />
+      {isPending && <span className="loading-badge">Updating list...</span>}
+      <List items={filteredList} />
+    </div>
+  );
+}
+\`\`\`
+
+**2. \`useDeferredValue\`**: Defers re-rendering a slow child component until the main UI thread is idle. In React 19, \`useDeferredValue(value, initialValue)\` also accepts an optional \`initialValue\` for the initial render.`
+  },
+  {
+    id: 'react-59',
+    section: 'react-js',
+    number: 59,
+    question: 'How do React Server Components (RSC) and Server Actions ("use server" / "use client") work in React 19?',
+    answer: `**React Server Components (RSC)** and **Server Actions** allow components and mutations to run exclusively on the server, shipping zero component JavaScript to the client bundle.
+
+### Key Directives:
+- **Server Components (Default in RSC frameworks)**: Render only on the server, can directly \`await\` databases or file systems, and cannot use client-only hooks (\`useState\`, \`useEffect\`).
+- **\`'use client'\`**: Marks the **boundary** where a component (and its imports) becomes interactive on the client and is included in the JS bundle.
+- **\`'use server'\`**: Marks an async function as a **Server Action** that can be called from Client Components (e.g., via \`<form action={...}>\` or \`useActionState\`).
+
+\`\`\`jsx
+// actions.js (Server)
+'use server';
+
+export async function createComment(prevState, formData) {
+  const text = formData.get('text');
+  if (!text?.trim()) return { error: 'Comment cannot be empty' };
+  await db.comments.insert({ text });
+  return { success: true };
+}
+
+// CommentForm.jsx (Client)
+'use client';
+import { useActionState } from 'react';
+import { createComment } from './actions';
+
+export function CommentForm() {
+  const [state, formAction, isPending] = useActionState(createComment, null);
+  return (
+    <form action={formAction}>
+      <input name="text" disabled={isPending} />
+      <button type="submit" disabled={isPending}>Post</button>
+      {state?.error && <p>{state.error}</p>}
+    </form>
+  );
+}
+\`\`\`
+
+👉 Interview Tip: Arguments and return values passed across the \`'use server'\` / \`'use client'\` boundary must be **serializable** (plain objects, primitives, FormData — never functions or class instances).`
+  },
+  {
+    id: 'react-60',
+    section: 'react-js',
+    number: 60,
+    question: 'How do Native Document Metadata and Resource Preloading APIs work in React 19?',
+    answer: `React 19 natively supports rendering **Document Metadata** (\`<title>\`, \`<meta>\`, \`<link>\`) anywhere in the component tree and automatically hoists them into \`<head>\` during SSR and client rendering — removing the need for libraries like \`react-helmet\`.
+
+### Resource Preloading APIs (\`react-dom\`):
+- **\`prefetchDNS(href)\`**: Resolves DNS for a domain you expect to request soon.
+- **\`preconnect(href)\`**: Opens early TCP + TLS handshake to a third-party origin.
+- **\`preload(href, options)\`**: Fetches a critical resource (font, image, stylesheet) early without executing it yet.
+- **\`preinit(href, options)\`**: Fetches and eagerly executes a script or inserts a stylesheet.
+
+\`\`\`jsx
+import { prefetchDNS, preconnect, preload, preinit } from 'react-dom';
+
+function CheckoutPage({ product }) {
+  // Triggered early during render/event
+  preconnect('https://js.stripe.com');
+  preload('/fonts/inter-var.woff2', { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+  preinit('https://js.stripe.com/v3/', { as: 'script' });
+
+  return (
+    <section>
+      <title>{product.name} — Checkout</title>
+      <meta name="description" content={\`Buy \${product.name} securely\`} />
+      <h1>{product.name}</h1>
+    </section>
+  );
+}
+\`\`\`
+
+📌 Note: React automatically deduplicates identical metadata or preload requests across multiple renders.`
+  },
+  {
+    id: 'react-61',
+    section: 'react-js',
+    number: 61,
+    question: 'What are the new Error Handling hooks (onUncaughtError, onCaughtError, onRecoverableError) in React 19?',
+    answer: `React 19 improves error observability and reduces duplicate console noise by introducing dedicated error callbacks on \`createRoot\` and \`hydrateRoot\`:
+
+1. **\`onCaughtError\`**: Fires when an error is caught by an \`<ErrorBoundary>\`. Ideal for sending handled UI errors to telemetry (Sentry, Datadog).
+2. **\`onUncaughtError\`**: Fires when an error is thrown and **not** caught by any ErrorBoundary.
+3. **\`onRecoverableError\`**: Fires when React automatically recovers from an error (e.g., hydration mismatch).
+
+\`\`\`jsx
+import { createRoot } from 'react-dom/client';
+import App from './App';
+
+const root = createRoot(document.getElementById('root'), {
+  onCaughtError: (error, errorInfo) => {
+    reportToMonitoring('caught', error, errorInfo.componentStack);
+  },
+  onUncaughtError: (error, errorInfo) => {
+    reportToMonitoring('uncaught', error, errorInfo.componentStack);
+  },
+  onRecoverableError: (error, errorInfo) => {
+    console.warn('Recovered from hydration/render issue:', error, errorInfo.componentStack);
+  }
+});
+
+root.render(<App />);
+\`\`\`
+
+👉 Interview Tip: React 19 also cleans up **Hydration Mismatch** diffs in development, showing a single consolidated diff between server HTML and client output instead of multiple cryptic warnings.`
+  },
+  {
+    id: 'react-62',
+    section: 'react-js',
+    number: 62,
+    question: 'How does React 19 improve Stylesheet Precedence and Custom Elements (Web Components) support?',
+    answer: `### 1. Stylesheet Precedence (\`precedence\` prop)
+In React 19, you can render \`<link rel="stylesheet" href="..." precedence="default" />\` or \`<style precedence="high">\` inside any component. React manages insertion order in \`<head>\`, deduplicates identical stylesheets, and **waits for the stylesheet to load before revealing a Suspense boundary** (preventing FOUC — Flash of Unstyled Content).
+
+\`\`\`jsx
+function PricingCard() {
+  return (
+    <>
+      <link rel="stylesheet" href="/styles/pricing-card.css" precedence="medium" />
+      <div className="pricing-card">Pro Plan</div>
+    </>
+  );
+}
+\`\`\`
+
+### 2. Full Custom Elements (Web Components) Support
+Previously in React 18, passing objects/arrays or non-standard attributes to Custom Elements (\`<my-widget>\`) coerced them to strings. In React 19:
+- During **client-side rendering**, React checks if a prop exists as a property on the Custom Element instance (\`prop in element\`). If it does, React assigns it directly as a **DOM property** (supporting objects, arrays, booleans, and functions); otherwise it sets an HTML attribute.
+- During **SSR**, primitive props are serialized as attributes while non-primitives are omitted until client hydration.`
   }
 ];

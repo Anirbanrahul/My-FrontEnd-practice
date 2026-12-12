@@ -23,47 +23,6 @@ export const ADVANCED_PERFORMANCE_QUESTIONS = [
 \`\`\``
   },
   {
-    id: 'perf-adv-2',
-    section: 'performance',
-    number: 102,
-    question: 'How do React 18 & 19 Concurrent Features (useTransition, useDeferredValue) improve UI responsiveness?',
-    answer: `In traditional React, every state update was synchronous and urgent, which could cause input typing or animations to stutter during heavy UI calculations.
-
-**1. \`useTransition\`**: Marks expensive state updates as **non-urgent (transitions)** so urgent events (like user keystrokes) remain instantly responsive.
-
-\`\`\`javascript
-import React, { useState, useTransition } from 'react';
-
-function SearchList({ items }) {
-  const [query, setQuery] = useState('');
-  const [filteredList, setFilteredList] = useState(items);
-  const [isPending, startTransition] = useTransition();
-
-  const handleSearch = (e) => {
-    const nextVal = e.target.value;
-    // 1. Urgent update: Input updates immediately without lag
-    setQuery(nextVal);
-
-    // 2. Non-urgent background transition: Filtering 20,000 items
-    startTransition(() => {
-      const results = items.filter(item => item.name.toLowerCase().includes(nextVal.toLowerCase()));
-      setFilteredList(results);
-    });
-  };
-
-  return (
-    <div>
-      <input type="text" value={query} onChange={handleSearch} placeholder="Type fast..." />
-      {isPending && <span className="loading-badge">Updating list...</span>}
-      <List items={filteredList} />
-    </div>
-  );
-}
-\`\`\`
-
-**2. \`useDeferredValue\`**: Defers re-rendering a slow child component until the main UI thread is idle.`
-  },
-  {
     id: 'perf-adv-3',
     section: 'performance',
     number: 103,

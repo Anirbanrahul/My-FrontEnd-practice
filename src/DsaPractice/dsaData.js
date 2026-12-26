@@ -24,17 +24,15 @@ export const DSA_PROBLEMS = [
             return [map.get(complement), i]
         map.set(nums[i], i)
     return []`,
-    jsCode: `function twoSum(nums, target) {
+    jsCode: `const twoSum = (nums, target) => {
   const map = new Map();
-  for (let i = 0; i < nums.length; i++) {
-    const complement = target - nums[i];
-    if (map.has(complement)) {
-      return [map.get(complement), i];
-    }
-    map.set(nums[i], i);
+  for (const [i, num] of nums.entries()) {
+    const complement = target - num;
+    if (map.has(complement)) return [map.get(complement), i];
+    map.set(num, i);
   }
   return [];
-}`,
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
     defaultInput: { nums: [1, 2, 34, 5], target: 7 },
@@ -105,14 +103,7 @@ export const DSA_PROBLEMS = [
         if seen.has(num): return true
         seen.add(num)
     return false`,
-    jsCode: `function containsDuplicate(nums) {
-  const seen = new Set();
-  for (let num of nums) {
-    if (seen.has(num)) return true;
-    seen.add(num);
-  }
-  return false;
-}`,
+    jsCode: `const containsDuplicate = (nums) => new Set(nums).size !== nums.length;`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
     defaultInput: { nums: [1, 2, 3, 1] },
@@ -169,19 +160,16 @@ export const DSA_PROBLEMS = [
     for [key, count] of Object.entries(freq):
         if count > 1: duplicates[key] = count
     return duplicates`,
-    jsCode: `function countDuplicates(arr) {
-  const freq = {};
-  for (const item of arr) {
-    freq[item] = (freq[item] || 0) + 1;
-  }
-  const duplicates = {};
-  for (const [key, count] of Object.entries(freq)) {
-    if (count > 1) {
-      duplicates[key] = count;
-    }
-  }
-  return duplicates;
-}`,
+    jsCode: `const countDuplicates = (arr) => {
+  const freq = arr.reduce((acc, item) => {
+    acc[item] = (acc[item] ?? 0) + 1;
+    return acc;
+  }, {});
+
+  return Object.fromEntries(
+    Object.entries(freq).filter(([, count]) => count > 1)
+  );
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
     defaultInput: { arr: [1, 2, 3, 2, 4, 1, 5, 2, 1] },
@@ -273,19 +261,14 @@ export const DSA_PROBLEMS = [
         else if num > first and num < second:
             second = num
     return second === Infinity ? null : second`,
-    jsCode: `function findSecondSmallest(nums) {
-  let first = Infinity;
-  let second = Infinity;
+    jsCode: `const findSecondSmallest = (nums) => {
+  let [first, second] = [Infinity, Infinity];
   for (const num of nums) {
-    if (num < first) {
-      second = first;
-      first = num;
-    } else if (num > first && num < second) {
-      second = num;
-    }
+    if (num < first) [first, second] = [num, first];
+    else if (num > first && num < second) second = num;
   }
-  return second === Infinity ? null : second;
-}`,
+  return Number.isFinite(second) ? second : null;
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
     defaultInput: { nums: [12, 1, 35, 1, 10, 34, 1] },
@@ -372,22 +355,8 @@ export const DSA_PROBLEMS = [
             if item > max: max = item
     traverse(arr)
     return max`,
-    jsCode: `function findLargestNested(arr) {
-  let max = -Infinity;
-  function traverse(item) {
-    if (Array.isArray(item)) {
-      for (const sub of item) {
-        traverse(sub);
-      }
-    } else if (typeof item === 'number') {
-      if (item > max) {
-        max = item;
-      }
-    }
-  }
-  traverse(arr);
-  return max;
-}`,
+    jsCode: `const findLargestNested = (arr) =>
+  Math.max(...arr.flat(Infinity).filter((item) => typeof item === 'number'));`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(D) where D is depth',
     defaultInput: { arr: [[3, 4, 58], [709, 8, 9, [10, 11]], [111, 2]] },
@@ -469,20 +438,21 @@ export const DSA_PROBLEMS = [
             result += count + str[i]
             count = 1
     return result`,
-    jsCode: `function encodeConsecutiveChars(str) {
+    jsCode: `const encodeConsecutiveChars = (str) => {
   if (!str) return '';
   let result = '';
   let count = 1;
+
   for (let i = 0; i < str.length; i++) {
     if (str[i] === str[i + 1]) {
       count++;
     } else {
-      result += count + str[i];
+      result += \`\${count}\${str[i]}\`;
       count = 1;
     }
   }
   return result;
-}`,
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
     defaultInput: { str: 'abbcccddddeea' },
@@ -565,19 +535,8 @@ export const DSA_PROBLEMS = [
     words = sentence.split(/\\s+/)
     uniqueWords = Array.from(new Set(words))
     return uniqueWords.join(' ')`,
-    jsCode: `function removeDuplicateWords(sentence) {
-  if (!sentence) return '';
-  const words = sentence.trim().split(/\\s+/);
-  const seen = new Set();
-  const result = [];
-  for (const word of words) {
-    if (!seen.has(word)) {
-      seen.add(word);
-      result.push(word);
-    }
-  }
-  return result.join(' ');
-}`,
+    jsCode: `const removeDuplicateWords = (sentence = '') =>
+  sentence.trim() ? [...new Set(sentence.trim().split(/\\s+/))].join(' ') : '';`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
     defaultInput: { sentence: 'this is a test sentence and this test is good' },
@@ -666,16 +625,16 @@ export const DSA_PROBLEMS = [
         if (!countMap[char]): return false
         countMap[char]--
     return true`,
-    jsCode: `function isAnagram(s, t) {
+    jsCode: `const isAnagram = (s, t) => {
   if (s.length !== t.length) return false;
-  const count = {};
-  for (let char of s) count[char] = (count[char] || 0) + 1;
-  for (let char of t) {
-    if (!count[char]) return false;
-    count[char]--;
+  const count = new Map();
+  for (const char of s) count.set(char, (count.get(char) ?? 0) + 1);
+  for (const char of t) {
+    if (!count.get(char)) return false;
+    count.set(char, count.get(char) - 1);
   }
   return true;
-}`,
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
     defaultInput: { s: 'anagram', t: 'nagaram' },
@@ -728,15 +687,15 @@ export const DSA_PROBLEMS = [
         if !map.has(key): map.set(key, [])
         map.get(key).push(str)
     return Array.from(map.values())`,
-    jsCode: `function groupAnagrams(strs) {
+    jsCode: `const groupAnagrams = (strs) => {
   const map = new Map();
-  for (let str of strs) {
-    const key = str.split('').sort().join('');
+  for (const str of strs) {
+    const key = [...str].sort().join('');
     if (!map.has(key)) map.set(key, []);
     map.get(key).push(str);
   }
-  return Array.from(map.values());
-}`,
+  return [...map.values()];
+};`,
     timeComplexity: 'O(N * K log K)',
     spaceComplexity: 'O(N * K)',
     defaultInput: { strs: ['eat', 'tea', 'tan', 'ate', 'nat', 'bat'] },
@@ -776,19 +735,20 @@ export const DSA_PROBLEMS = [
         set.add(s[right])
         maxLen = max(maxLen, right - left + 1)
     return maxLen`,
-    jsCode: `function lengthOfLongestSubstring(s) {
-  const set = new Set();
-  let left = 0, maxLen = 0;
+    jsCode: `const lengthOfLongestSubstring = (s) => {
+  const seen = new Set();
+  let left = 0;
+  let maxLen = 0;
+
   for (let right = 0; right < s.length; right++) {
-    while (set.has(s[right])) {
-      set.delete(s[left]);
-      left++;
+    while (seen.has(s[right])) {
+      seen.delete(s[left++]);
     }
-    set.add(s[right]);
+    seen.add(s[right]);
     maxLen = Math.max(maxLen, right - left + 1);
   }
   return maxLen;
-}`,
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(K)',
     defaultInput: { s: 'abcabcbb' },
@@ -829,14 +789,15 @@ export const DSA_PROBLEMS = [
         minPrice = min(minPrice, price)
         maxProfit = max(maxProfit, price - minPrice)
     return maxProfit`,
-    jsCode: `function maxProfit(prices) {
-  let minPrice = Infinity, maxProfit = 0;
-  for (let price of prices) {
+    jsCode: `const maxProfit = (prices) => {
+  let minPrice = Infinity;
+  let best = 0;
+  for (const price of prices) {
     minPrice = Math.min(minPrice, price);
-    maxProfit = Math.max(maxProfit, price - minPrice);
+    best = Math.max(best, price - minPrice);
   }
-  return maxProfit;
-}`,
+  return best;
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
     defaultInput: { prices: [7, 1, 5, 3, 6, 4] },
@@ -873,14 +834,14 @@ export const DSA_PROBLEMS = [
         currentSum = max(nums[i], currentSum + nums[i])
         maxSum = max(maxSum, currentSum)
     return maxSum`,
-    jsCode: `function maxSubArray(nums) {
-  let currentSum = nums[0], maxSum = nums[0];
-  for (let i = 1; i < nums.length; i++) {
-    currentSum = Math.max(nums[i], currentSum + nums[i]);
+    jsCode: `const maxSubArray = (nums) => {
+  let [currentSum, maxSum] = [nums[0], nums[0]];
+  for (const num of nums.slice(1)) {
+    currentSum = Math.max(num, currentSum + num);
     maxSum = Math.max(maxSum, currentSum);
   }
   return maxSum;
-}`,
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
     defaultInput: { nums: [-2, 1, -3, 4, -1, 2, 1, -5, 4] },
@@ -917,21 +878,20 @@ export const DSA_PROBLEMS = [
     postfix = 1
     for i = N-1 down to 0: res[i] *= postfix; postfix *= nums[i]
     return res`,
-    jsCode: `function productExceptSelf(nums) {
-  const n = nums.length;
-  const res = new Array(n);
+    jsCode: `const productExceptSelf = (nums) => {
+  const res = Array(nums.length).fill(1);
   let prefix = 1;
-  for (let i = 0; i < n; i++) {
+  for (const [i, num] of nums.entries()) {
     res[i] = prefix;
-    prefix *= nums[i];
+    prefix *= num;
   }
   let postfix = 1;
-  for (let i = n - 1; i >= 0; i--) {
+  for (let i = nums.length - 1; i >= 0; i--) {
     res[i] *= postfix;
     postfix *= nums[i];
   }
   return res;
-}`,
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
     defaultInput: { nums: [1, 2, 3, 4] },
@@ -962,16 +922,16 @@ export const DSA_PROBLEMS = [
     write = 0
     for i = 0 to N-1:
         if nums[i] != 0: swap(nums[write++], nums[i])`,
-    jsCode: `function moveZeroes(nums) {
+    jsCode: `const moveZeroes = (nums) => {
   let write = 0;
-  for (let i = 0; i < nums.length; i++) {
-    if (nums[i] !== 0) {
+  for (const [i, num] of nums.entries()) {
+    if (num !== 0) {
       [nums[write], nums[i]] = [nums[i], nums[write]];
       write++;
     }
   }
   return nums;
-}`,
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
     defaultInput: { nums: [0, 1, 0, 3, 12] },
@@ -1014,18 +974,8 @@ export const DSA_PROBLEMS = [
         swap(arr[left], arr[right])
         left++, right--
     return arr.join('')`,
-    jsCode: `function reverseString(s) {
-  const arr = typeof s === 'string' ? s.split('') : [...s];
-  let left = 0, right = arr.length - 1;
-  while (left < right) {
-    const temp = arr[left];
-    arr[left] = arr[right];
-    arr[right] = temp;
-    left++;
-    right--;
-  }
-  return typeof s === 'string' ? arr.join('') : arr;
-}`,
+    jsCode: `const reverseString = (s) =>
+  typeof s === 'string' ? [...s].reverse().join('') : [...s].reverse();`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
     defaultInput: { s: 'antigravity' },
@@ -1111,15 +1061,10 @@ export const DSA_PROBLEMS = [
     while l < r:
         if clean[l++] != clean[r--]: return false
     return true`,
-    jsCode: `function isPalindrome(s) {
+    jsCode: `const isPalindrome = (s) => {
   const clean = s.toLowerCase().replace(/[^a-z0-9]/g, '');
-  let left = 0, right = clean.length - 1;
-  while (left < right) {
-    if (clean[left] !== clean[right]) return false;
-    left++; right--;
-  }
-  return true;
-}`,
+  return clean === [...clean].reverse().join('');
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
     defaultInput: { s: 'racecar' },
@@ -1167,19 +1112,20 @@ export const DSA_PROBLEMS = [
             else if sum < 0: left++
             else: right--
     return res`,
-    jsCode: `function threeSum(nums) {
-  nums.sort((a, b) => a - b);
+    jsCode: `const threeSum = (nums) => {
+  const sorted = [...nums].sort((a, b) => a - b);
   const res = [];
-  for (let i = 0; i < nums.length - 2; i++) {
-    if (i > 0 && nums[i] === nums[i - 1]) continue;
-    let left = i + 1;
-    let right = nums.length - 1;
+
+  for (let i = 0; i < sorted.length - 2; i++) {
+    if (i > 0 && sorted[i] === sorted[i - 1]) continue;
+    let [left, right] = [i + 1, sorted.length - 1];
+
     while (left < right) {
-      const sum = nums[i] + nums[left] + nums[right];
+      const sum = sorted[i] + sorted[left] + sorted[right];
       if (sum === 0) {
-        res.push([nums[i], nums[left], nums[right]]);
-        while (left < right && nums[left] === nums[left + 1]) left++;
-        while (left < right && nums[right] === nums[right - 1]) right--;
+        res.push([sorted[i], sorted[left], sorted[right]]);
+        while (left < right && sorted[left] === sorted[left + 1]) left++;
+        while (left < right && sorted[right] === sorted[right - 1]) right--;
         left++;
         right--;
       } else if (sum < 0) {
@@ -1190,7 +1136,7 @@ export const DSA_PROBLEMS = [
     }
   }
   return res;
-}`,
+};`,
     timeComplexity: 'O(N^2)',
     spaceComplexity: 'O(N)',
     defaultInput: { nums: [-1, 0, 1, 2, -1, -4] },
@@ -1303,19 +1249,15 @@ export const DSA_PROBLEMS = [
         if height[left] < height[right]: left++
         else: right--
     return maxWater`,
-    jsCode: `function maxArea(height) {
-  let left = 0, right = height.length - 1, maxWater = 0;
+    jsCode: `const maxArea = (height) => {
+  let [left, right, maxWater] = [0, height.length - 1, 0];
   while (left < right) {
     const h = Math.min(height[left], height[right]);
     maxWater = Math.max(maxWater, h * (right - left));
-    if (height[left] < height[right]) {
-      left++;
-    } else {
-      right--;
-    }
+    height[left] < height[right] ? left++ : right--;
   }
   return maxWater;
-}`,
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
     defaultInput: { height: [1, 8, 6, 2, 5, 4, 8, 3, 7] },
@@ -1576,18 +1518,21 @@ function solution(str) {
     description: 'Find length of longest consecutive elements sequence in O(N).',
     examples: [{ input: 'nums = [100, 4, 200, 1, 3, 2]', output: '4' }],
     pseudocode: `function longestConsecutive(nums): set = Set(nums); check !set.has(num-1)`,
-    jsCode: `function longestConsecutive(nums) {
+    jsCode: `const longestConsecutive = (nums) => {
   const set = new Set(nums);
   let maxStreak = 0;
-  for (let num of set) {
+  for (const num of set) {
     if (!set.has(num - 1)) {
-      let curr = num, streak = 1;
-      while (set.has(curr + 1)) { curr++; streak++; }
+      let [curr, streak] = [num, 1];
+      while (set.has(curr + 1)) {
+        curr++;
+        streak++;
+      }
       maxStreak = Math.max(maxStreak, streak);
     }
   }
   return maxStreak;
-}`,
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
     defaultInput: { nums: [100, 4, 200, 1, 3, 2] },
@@ -1607,16 +1552,16 @@ function solution(str) {
     description: 'Return total number of subarrays whose sum equals K.',
     examples: [{ input: 'nums = [1, 1, 1], k = 2', output: '2' }],
     pseudocode: `function subarraySum(nums, k): prefixSum, map={0:1}, count`,
-    jsCode: `function subarraySum(nums, k) {
+    jsCode: `const subarraySum = (nums, k) => {
   const map = new Map([[0, 1]]);
-  let prefixSum = 0, count = 0;
-  for (let num of nums) {
+  let [prefixSum, count] = [0, 0];
+  for (const num of nums) {
     prefixSum += num;
-    if (map.has(prefixSum - k)) count += map.get(prefixSum - k);
-    map.set(prefixSum, (map.get(prefixSum) || 0) + 1);
+    count += map.get(prefixSum - k) ?? 0;
+    map.set(prefixSum, (map.get(prefixSum) ?? 0) + 1);
   }
   return count;
-}`,
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
     defaultInput: { nums: [1, 1, 1], k: 2 },
@@ -1636,20 +1581,15 @@ function solution(str) {
     description: 'Return the K most frequent elements.',
     examples: [{ input: 'nums = [1, 1, 1, 2, 2, 3], k = 2', output: '[1, 2]' }],
     pseudocode: `function topKFrequent(nums, k): map frequency, bucket sort`,
-    jsCode: `function topKFrequent(nums, k) {
-  const map = new Map();
-  for (let num of nums) map.set(num, (map.get(num) || 0) + 1);
-  const buckets = Array.from({ length: nums.length + 1 }, () => []);
-  for (let [num, freq] of map.entries()) buckets[freq].push(num);
-  const res = [];
-  for (let i = buckets.length - 1; i >= 0; i--) {
-    for (let num of buckets[i]) {
-      res.push(num);
-      if (res.length === k) return res;
-    }
-  }
-  return res;
-}`,
+    jsCode: `const topKFrequent = (nums, k) => {
+  const freqMap = new Map();
+  for (const num of nums) freqMap.set(num, (freqMap.get(num) ?? 0) + 1);
+
+  return [...freqMap.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, k)
+    .map(([num]) => num);
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
     defaultInput: { nums: [1, 1, 1, 2, 2, 3], k: 2 },
@@ -1669,18 +1609,13 @@ function solution(str) {
     description: 'Merge sorted `nums2` into `nums1` in-place.',
     examples: [{ input: 'nums1 = [1, 3, 5, 0, 0, 0], m = 3, nums2 = [2, 4, 6], n = 3', output: '[1, 2, 3, 4, 5, 6]' }],
     pseudocode: `function merge(nums1, m, nums2, n): p1=m-1, p2=n-1, p=m+n-1`,
-    jsCode: `function merge(nums1, m, nums2, n) {
-  let p1 = m - 1, p2 = n - 1, p = m + n - 1;
+    jsCode: `const merge = (nums1, m, nums2, n) => {
+  let [p1, p2, p] = [m - 1, n - 1, m + n - 1];
   while (p2 >= 0) {
-    if (p1 >= 0 && nums1[p1] > nums2[p2]) {
-      nums1[p] = nums1[p1]; p1--;
-    } else {
-      nums1[p] = nums2[p2]; p2--;
-    }
-    p--;
+    nums1[p--] = p1 >= 0 && nums1[p1] > nums2[p2] ? nums1[p1--] : nums2[p2--];
   }
   return nums1;
-}`,
+};`,
     timeComplexity: 'O(M+N)',
     spaceComplexity: 'O(1)',
     defaultInput: { nums1: [1, 3, 5, 0, 0, 0], m: 3, nums2: [2, 4, 6], n: 3 },
@@ -1700,17 +1635,18 @@ function solution(str) {
     description: 'Merge all overlapping intervals.',
     examples: [{ input: 'intervals = [[1,3],[2,6],[8,10],[15,18]]', output: '[[1,6],[8,10],[15,18]]' }],
     pseudocode: `function mergeIntervals(intervals): sort by start, compare last.end with curr.start`,
-    jsCode: `function mergeIntervals(intervals) {
+    jsCode: `const mergeIntervals = (intervals) => {
   if (!intervals.length) return [];
-  intervals.sort((a, b) => a[0] - b[0]);
-  const res = [intervals[0]];
-  for (let i = 1; i < intervals.length; i++) {
-    const last = res[res.length - 1], curr = intervals[i];
-    if (curr[0] <= last[1]) last[1] = Math.max(last[1], curr[1]);
-    else res.push(curr);
+  const sorted = [...intervals].sort((a, b) => a[0] - b[0]);
+  const res = [sorted[0]];
+
+  for (const [start, end] of sorted.slice(1)) {
+    const last = res.at(-1);
+    if (start <= last[1]) last[1] = Math.max(last[1], end);
+    else res.push([start, end]);
   }
   return res;
-}`,
+};`,
     timeComplexity: 'O(N log N)',
     spaceComplexity: 'O(N)',
     defaultInput: { intervals: [[1, 3], [2, 6], [8, 10], [15, 18]] },
@@ -1727,19 +1663,21 @@ function solution(str) {
     description: 'Insert `newInterval` into sorted non-overlapping intervals.',
     examples: [{ input: 'intervals = [[1,3],[6,9]], newInterval = [2,5]', output: '[[1,5],[6,9]]' }],
     pseudocode: `function insert(intervals, newInterval): 3-phase merge`,
-    jsCode: `function insert(intervals, newInterval) {
+    jsCode: `const insert = (intervals, newInterval) => {
   const res = [];
-  let i = 0, n = intervals.length;
-  while (i < n && intervals[i][1] < newInterval[0]) res.push(intervals[i++]);
-  while (i < n && intervals[i][0] <= newInterval[1]) {
-    newInterval[0] = Math.min(newInterval[0], intervals[i][0]);
-    newInterval[1] = Math.max(newInterval[1], intervals[i][1]);
+  let [i, n] = [0, intervals.length];
+  let [start, end] = newInterval;
+
+  while (i < n && intervals[i][1] < start) res.push(intervals[i++]);
+  while (i < n && intervals[i][0] <= end) {
+    start = Math.min(start, intervals[i][0]);
+    end = Math.max(end, intervals[i][1]);
     i++;
   }
-  res.push(newInterval);
+  res.push([start, end]);
   while (i < n) res.push(intervals[i++]);
   return res;
-}`,
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
     defaultInput: { intervals: [[1, 3], [6, 9]], newInterval: [2, 5] },
@@ -1756,16 +1694,15 @@ function solution(str) {
     description: 'Search target in sorted array in O(log N).',
     examples: [{ input: 'nums = [1, 3, 5, 7, 9, 11, 13], target = 7', output: '3' }],
     pseudocode: `function search(nums, target): binary search mid pointer`,
-    jsCode: `function search(nums, target) {
-  let left = 0, right = nums.length - 1;
+    jsCode: `const search = (nums, target) => {
+  let [left, right] = [0, nums.length - 1];
   while (left <= right) {
     const mid = Math.floor((left + right) / 2);
     if (nums[mid] === target) return mid;
-    if (nums[mid] < target) left = mid + 1;
-    else right = mid - 1;
+    nums[mid] < target ? (left = mid + 1) : (right = mid - 1);
   }
   return -1;
-}`,
+};`,
     timeComplexity: 'O(log N)',
     spaceComplexity: 'O(1)',
     defaultInput: { nums: [1, 3, 5, 7, 9, 11, 13], target: 7 },
@@ -1785,21 +1722,19 @@ function solution(str) {
     description: 'Search target in rotated sorted array.',
     examples: [{ input: 'nums = [4, 5, 6, 7, 0, 1, 2], target = 0', output: '4' }],
     pseudocode: `function searchRotated(nums, target): binary search checking sorted half`,
-    jsCode: `function searchRotated(nums, target) {
-  let left = 0, right = nums.length - 1;
+    jsCode: `const searchRotated = (nums, target) => {
+  let [left, right] = [0, nums.length - 1];
   while (left <= right) {
     const mid = Math.floor((left + right) / 2);
     if (nums[mid] === target) return mid;
     if (nums[left] <= nums[mid]) {
-      if (nums[left] <= target && target < nums[mid]) right = mid - 1;
-      else left = mid + 1;
+      nums[left] <= target && target < nums[mid] ? (right = mid - 1) : (left = mid + 1);
     } else {
-      if (nums[mid] < target && target <= nums[right]) left = mid + 1;
-      else right = mid - 1;
+      nums[mid] < target && target <= nums[right] ? (left = mid + 1) : (right = mid - 1);
     }
   }
   return -1;
-}`,
+};`,
     timeComplexity: 'O(log N)',
     spaceComplexity: 'O(1)',
     defaultInput: { nums: [4, 5, 6, 7, 0, 1, 2], target: 0 },
@@ -1819,21 +1754,22 @@ function solution(str) {
     description: 'Find starting and ending position of target.',
     examples: [{ input: 'nums = [5, 7, 7, 8, 8, 10], target = 8', output: '[3, 4]' }],
     pseudocode: `function searchRange(nums, target): 2 binary searches for first and last bounds`,
-    jsCode: `function searchRange(nums, target) {
-  function findBound(isFirst) {
-    let left = 0, right = nums.length - 1, bound = -1;
+    jsCode: `const searchRange = (nums, target) => {
+  const findBound = (isFirst) => {
+    let [left, right, bound] = [0, nums.length - 1, -1];
     while (left <= right) {
       const mid = Math.floor((left + right) / 2);
       if (nums[mid] === target) {
         bound = mid;
-        if (isFirst) right = mid - 1; else left = mid + 1;
-      } else if (nums[mid] < target) left = mid + 1;
-      else right = mid - 1;
+        isFirst ? (right = mid - 1) : (left = mid + 1);
+      } else {
+        nums[mid] < target ? (left = mid + 1) : (right = mid - 1);
+      }
     }
     return bound;
-  }
+  };
   return [findBound(true), findBound(false)];
-}`,
+};`,
     timeComplexity: 'O(log N)',
     spaceComplexity: 'O(1)',
     defaultInput: { nums: [5, 7, 7, 8, 8, 10], target: 8 },
@@ -1853,12 +1789,12 @@ function solution(str) {
     description: 'Find the missing number in range `[0, n]`.',
     examples: [{ input: 'nums = [3, 0, 1]', output: '2' }],
     pseudocode: `function missingNumber(nums): expectedSum - actualSum`,
-    jsCode: `function missingNumber(nums) {
+    jsCode: `const missingNumber = (nums) => {
   const n = nums.length;
   const expectedSum = (n * (n + 1)) / 2;
   const actualSum = nums.reduce((acc, v) => acc + v, 0);
   return expectedSum - actualSum;
-}`,
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
     defaultInput: { nums: [3, 0, 1] },
@@ -1878,16 +1814,16 @@ function solution(str) {
     description: 'Find all integers appearing twice in array in O(N) time.',
     examples: [{ input: 'nums = [4, 3, 2, 7, 8, 2, 3, 1]', output: '[2, 3]' }],
     pseudocode: `function findDuplicates(nums): mark index negative`,
-    jsCode: `function findDuplicates(nums) {
+    jsCode: `const findDuplicates = (nums) => {
   const res = [];
-  for (let i = 0; i < nums.length; i++) {
-    const val = Math.abs(nums[i]);
+  for (const num of nums) {
+    const val = Math.abs(num);
     const idx = val - 1;
     if (nums[idx] < 0) res.push(val);
     else nums[idx] = -nums[idx];
   }
   return res;
-}`,
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
     defaultInput: { nums: [4, 3, 2, 7, 8, 2, 3, 1] },
@@ -1907,14 +1843,14 @@ function solution(str) {
     description: 'Remove duplicates in-place from sorted array.',
     examples: [{ input: 'nums = [1, 1, 2, 2, 3, 4, 4, 5]', output: '5' }],
     pseudocode: `function removeDuplicates(nums): k writer pointer`,
-    jsCode: `function removeDuplicates(nums) {
+    jsCode: `const removeDuplicates = (nums) => {
   if (!nums.length) return 0;
   let k = 0;
   for (let i = 1; i < nums.length; i++) {
-    if (nums[i] !== nums[k]) { k++; nums[k] = nums[i]; }
+    if (nums[i] !== nums[k]) nums[++k] = nums[i];
   }
   return k + 1;
-}`,
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
     defaultInput: { nums: [1, 1, 2, 2, 3, 4, 4, 5] },
@@ -1934,19 +1870,21 @@ function solution(str) {
     description: 'Rotate array right by k steps.',
     examples: [{ input: 'nums = [1, 2, 3, 4, 5, 6, 7], k = 3', output: '[5, 6, 7, 1, 2, 3, 4]' }],
     pseudocode: `function rotate(nums, k): 3 reversal phases`,
-    jsCode: `function rotate(nums, k) {
-  k = k % nums.length;
-  function reverse(arr, start, end) {
+    jsCode: `const rotate = (nums, k) => {
+  if (!nums.length) return nums;
+  k %= nums.length;
+  const reverse = (arr, start, end) => {
     while (start < end) {
       [arr[start], arr[end]] = [arr[end], arr[start]];
-      start++; end--;
+      start++;
+      end--;
     }
-  }
+  };
   reverse(nums, 0, nums.length - 1);
   reverse(nums, 0, k - 1);
   reverse(nums, k, nums.length - 1);
   return nums;
-}`,
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
     defaultInput: { nums: [1, 2, 3, 4, 5, 6, 7], k: 3 },
@@ -1983,18 +1921,14 @@ function solution(str) {
         acc[role].members.push(user.name)
         return acc
     }, {})`,
-    jsCode: `function groupAndAggregate(users) {
-  return users.reduce((acc, user) => {
-    const role = user.role;
-    if (!acc[role]) {
-      acc[role] = { count: 0, totalScore: 0, members: [] };
-    }
+    jsCode: `const groupAndAggregate = (users) =>
+  users.reduce((acc, { role, score, name }) => {
+    acc[role] ??= { count: 0, totalScore: 0, members: [] };
     acc[role].count += 1;
-    acc[role].totalScore += user.score;
-    acc[role].members.push(user.name);
+    acc[role].totalScore += score;
+    acc[role].members.push(name);
     return acc;
-  }, {});
-}`,
+  }, {});`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(K)',
     defaultInput: {
@@ -2055,16 +1989,11 @@ function solution(str) {
       }
     ],
     pseudocode: `function flattenTree(nodes, parentId = null): recurse children attaching parentId`,
-    jsCode: `function flattenTree(nodes, parentId = null) {
-  let res = [];
-  for (let node of nodes) {
-    res.push({ id: node.id, name: node.name, parentId });
-    if (node.children && node.children.length > 0) {
-      res = res.concat(flattenTree(node.children, node.id));
-    }
-  }
-  return res;
-}`,
+    jsCode: `const flattenTree = (nodes, parentId = null) =>
+  nodes.flatMap(({ id, name, children = [] }) => [
+    { id, name, parentId },
+    ...flattenTree(children, id),
+  ]);`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
     defaultInput: {
@@ -2101,10 +2030,8 @@ function solution(str) {
     pseudocode: `function stringPathToObject(path, value):
     keys = path.split('.')
     return keys.reduceRight((acc, key) => ({ [key]: acc }), value)`,
-    jsCode: `function stringPathToObject(path, value) {
-  const keys = path.split('.');
-  return keys.reduceRight((acc, key) => ({ [key]: acc }), value);
-}`,
+    jsCode: `const stringPathToObject = (path, value) =>
+  path.split('.').reduceRight((acc, key) => ({ [key]: acc }), value);`,
     timeComplexity: 'O(K) where K is number of path keys',
     spaceComplexity: 'O(K)',
     defaultInput: { path: 'a.b.c', value: 'someValue' },
@@ -2165,20 +2092,16 @@ function solution(str) {
     description: 'Convert deeply nested object into flat object with dot-notation key paths.',
     examples: [{ input: 'obj = { a: { b: { c: 1 } }, d: 2 }', output: '{ "a.b.c": 1, "d": 2 }' }],
     pseudocode: `function flattenObject(obj, prefix=''): dfs recurse joining keys with dot`,
-    jsCode: `function flattenObject(obj, prefix = '') {
-  const res = {};
-  for (let key in obj) {
-    if (Object.prototype.hasOwnProperty.call(obj, key)) {
-      const newKey = prefix ? (prefix + '.' + key) : key;
-      if (typeof obj[key] === 'object' && obj[key] !== null && !Array.isArray(obj[key])) {
-        Object.assign(res, flattenObject(obj[key], newKey));
-      } else {
-        res[newKey] = obj[key];
-      }
+    jsCode: `const flattenObject = (obj, prefix = '') =>
+  Object.entries(obj).reduce((acc, [key, val]) => {
+    const newKey = prefix ? \`\${prefix}.\${key}\` : key;
+    if (val && typeof val === 'object' && !Array.isArray(val)) {
+      Object.assign(acc, flattenObject(val, newKey));
+    } else {
+      acc[newKey] = val;
     }
-  }
-  return res;
-}`,
+    return acc;
+  }, {});`,
     timeComplexity: 'O(K)',
     spaceComplexity: 'O(K)',
     defaultInput: { obj: { a: { b: { c: 1 } }, d: 2 } },
@@ -2195,15 +2118,12 @@ function solution(str) {
     description: 'Retrieve deeply nested property value using string path (e.g. "a[0].b.c").',
     examples: [{ input: 'obj = { a: [{ b: { c: 42 } }] }, path = "a[0].b.c"', output: '42' }],
     pseudocode: `function get(obj, path, defaultValue): parse keys and traverse`,
-    jsCode: `function getProperty(obj, path, defaultValue = undefined) {
-  const keys = path.replace(/\\[(\\d+)\\]/g, '.$1').split('.').filter(Boolean);
-  let curr = obj;
-  for (let key of keys) {
-    if (curr === null || curr === undefined) return defaultValue;
-    curr = curr[key];
-  }
-  return curr !== undefined ? curr : defaultValue;
-}`,
+    jsCode: `const getProperty = (obj, path, defaultValue = undefined) =>
+  path
+    .replace(/\\[(\\d+)\\]/g, '.$1')
+    .split('.')
+    .filter(Boolean)
+    .reduce((acc, key) => acc?.[key], obj) ?? defaultValue;`,
     timeComplexity: 'O(K)',
     spaceComplexity: 'O(K)',
     defaultInput: { obj: { a: [{ b: { c: 42 } }] }, path: 'a[0].b.c' },
@@ -2304,14 +2224,14 @@ function solution(str) {
     description: 'Execution order between Sync code, setTimeout (Macrotask), and Promise (Microtask).',
     examples: [{ input: 'Sync -> Macrotask -> Microtask', output: '["1: Sync Start", "2: Sync End", "3: Microtask", "4: Macrotask"]' }],
     pseudocode: `Call Stack -> Microtasks (Promise) -> Macrotasks (setTimeout)`,
-    jsCode: `function eventLoopDemo() {
+    jsCode: `const eventLoopDemo = () => {
   const logs = [];
-  logs.push("1: Sync Start");
-  setTimeout(() => logs.push("4: Macrotask (setTimeout)"), 0);
-  Promise.resolve().then(() => logs.push("3: Microtask (Promise)"));
-  logs.push("2: Sync End");
+  logs.push('1: Sync Start');
+  setTimeout(() => logs.push('4: Macrotask (setTimeout)'), 0);
+  Promise.resolve().then(() => logs.push('3: Microtask (Promise)'));
+  logs.push('2: Sync End');
   return logs;
-}`,
+};`,
     timeComplexity: 'O(1)',
     spaceComplexity: 'O(1)',
     defaultInput: { run: true },
@@ -2333,13 +2253,13 @@ function solution(str) {
     description: 'Why var loop with setTimeout prints 3, 3, 3 instead of 0, 1, 2.',
     examples: [{ input: 'var loop inside setTimeout', output: '[3, 3, 3]' }],
     pseudocode: `var i shared globally; loop finishes i=3 before callbacks execute`,
-    jsCode: `function closureLoopVar() {
+    jsCode: `const closureLoopVar = () => {
   const result = [];
   for (var i = 0; i < 3; i++) {
     result.push(i);
   }
   return result;
-}`,
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
     defaultInput: { run: true },
@@ -2373,34 +2293,22 @@ function solution(str) {
         left++, right--
 
     return arr.join('')`,
-    jsCode: `function reverseVowels(s) {
-  const vowels = new Set(['a', 'e', 'i', 'o', 'u', 'A', 'E', 'I', 'O', 'U']);
-  const arr = s.split('');
-  let left = 0;
-  let right = arr.length - 1;
+    jsCode: `const reverseVowels = (s) => {
+  const vowels = new Set('aeiouAEIOU');
+  const arr = [...s];
+  let [left, right] = [0, arr.length - 1];
 
   while (left < right) {
-    // Advance left pointer to the next vowel
-    while (left < right && !vowels.has(arr[left])) {
-      left++;
-    }
-    // Retreat right pointer to previous vowel
-    while (left < right && !vowels.has(arr[right])) {
-      right--;
-    }
-
-    // Swap the two vowels
+    while (left < right && !vowels.has(arr[left])) left++;
+    while (left < right && !vowels.has(arr[right])) right--;
     if (left < right) {
-      const temp = arr[left];
-      arr[left] = arr[right];
-      arr[right] = temp;
+      [arr[left], arr[right]] = [arr[right], arr[left]];
       left++;
       right--;
     }
   }
-
   return arr.join('');
-}`,
+};`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
     defaultInput: { s: 'hello' },

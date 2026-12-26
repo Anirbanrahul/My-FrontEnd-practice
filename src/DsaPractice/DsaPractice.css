@@ -435,6 +435,12 @@
 }
 
 /* Code Container */
+.dsa-solutions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
 .dsa-code-container {
   display: flex;
   flex-direction: column;

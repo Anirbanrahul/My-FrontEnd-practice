@@ -35,6 +35,36 @@ export const DSA_PROBLEMS = [
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '🔁 Solution 2: Brute Force (Nested Loops)',
+        timeComplexity: 'O(N²)',
+        spaceComplexity: 'O(1)',
+        code: `const twoSum = (nums, target) => {
+  for (let i = 0; i < nums.length; i++) {
+    for (let j = i + 1; j < nums.length; j++) {
+      if (nums[i] + nums[j] === target) return [i, j];
+    }
+  }
+  return [];
+};`
+      },
+      {
+        title: '🎯 Solution 3: Sorted Two-Pointer (Index Tracking)',
+        timeComplexity: 'O(N log N)',
+        spaceComplexity: 'O(N)',
+        code: `const twoSum = (nums, target) => {
+  const indexed = nums.map((val, idx) => [val, idx]).sort((a, b) => a[0] - b[0]);
+  let [left, right] = [0, indexed.length - 1];
+  while (left < right) {
+    const sum = indexed[left][0] + indexed[right][0];
+    if (sum === target) return [indexed[left][1], indexed[right][1]];
+    sum < target ? left++ : right--;
+  }
+  return [];
+};`
+      }
+    ],
     defaultInput: { nums: [1, 2, 34, 5], target: 7 },
     testCases: [
       { input: { nums: [1, 2, 34, 5], target: 7 }, expected: [1, 3] },
@@ -106,6 +136,30 @@ export const DSA_PROBLEMS = [
     jsCode: `const containsDuplicate = (nums) => new Set(nums).size !== nums.length;`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '⚡ Solution 2: Early-Exit Set Loop',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const containsDuplicate = (nums) => {
+  const seen = new Set();
+  for (const num of nums) {
+    if (seen.has(num)) return true;
+    seen.add(num);
+  }
+  return false;
+};`
+      },
+      {
+        title: '📊 Solution 3: Sort & Adjacent Check',
+        timeComplexity: 'O(N log N)',
+        spaceComplexity: 'O(N)',
+        code: `const containsDuplicate = (nums) => {
+  const sorted = [...nums].sort((a, b) => a - b);
+  return sorted.some((num, i) => i > 0 && num === sorted[i - 1]);
+};`
+      }
+    ],
     defaultInput: { nums: [1, 2, 3, 1] },
     testCases: [
       { input: { nums: [1, 2, 3, 1] }, expected: true },
@@ -172,6 +226,32 @@ export const DSA_PROBLEMS = [
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '🗺️ Solution 2: Map + Filter',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const countDuplicates = (arr) => {
+  const counts = new Map();
+  for (const item of arr) counts.set(item, (counts.get(item) ?? 0) + 1);
+  return Object.fromEntries([...counts].filter(([, count]) => count > 1));
+};`
+      },
+      {
+        title: '🔍 Solution 3: One-Pass Duplicate Builder',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const countDuplicates = (arr) => {
+  const seen = {};
+  const dups = {};
+  for (const item of arr) {
+    seen[item] = (seen[item] ?? 0) + 1;
+    if (seen[item] > 1) dups[item] = seen[item];
+  }
+  return dups;
+};`
+      }
+    ],
     defaultInput: { arr: [1, 2, 3, 2, 4, 1, 5, 2, 1] },
     testCases: [
       { input: { arr: [1, 2, 3, 2, 4, 1, 5, 2, 1] }, expected: { '1': 3, '2': 3 } },
@@ -271,6 +351,27 @@ export const DSA_PROBLEMS = [
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '✨ Solution 2: Set + Sort (Concise ES6)',
+        timeComplexity: 'O(N log N)',
+        spaceComplexity: 'O(N)',
+        code: `const findSecondSmallest = (nums) => {
+  const unique = [...new Set(nums)].sort((a, b) => a - b);
+  return unique[1] ?? null;
+};`
+      },
+      {
+        title: '🔄 Solution 3: Two-Pass Min Filter',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const findSecondSmallest = (nums) => {
+  const min = Math.min(...nums);
+  const rest = nums.filter((n) => n > min);
+  return rest.length ? Math.min(...rest) : null;
+};`
+      }
+    ],
     defaultInput: { nums: [12, 1, 35, 1, 10, 34, 1] },
     testCases: [
       { input: { nums: [12, 1, 35, 1, 10, 34, 1] }, expected: 10 },
@@ -359,6 +460,34 @@ export const DSA_PROBLEMS = [
   Math.max(...arr.flat(Infinity).filter((item) => typeof item === 'number'));`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(D) where D is depth',
+    alternativeSolutions: [
+      {
+        title: '🌀 Solution 2: Recursive Reduce',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(D)',
+        code: `const findLargestNested = (arr) =>
+  arr.reduce(
+    (max, item) =>
+      Math.max(max, Array.isArray(item) ? findLargestNested(item) : item),
+    -Infinity
+  );`
+      },
+      {
+        title: '📚 Solution 3: Iterative Stack',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const findLargestNested = (arr) => {
+  const stack = [...arr];
+  let max = -Infinity;
+  while (stack.length) {
+    const item = stack.pop();
+    if (Array.isArray(item)) stack.push(...item);
+    else if (typeof item === 'number') max = Math.max(max, item);
+  }
+  return max;
+};`
+      }
+    ],
     defaultInput: { arr: [[3, 4, 58], [709, 8, 9, [10, 11]], [111, 2]] },
     testCases: [
       { input: { arr: [[3, 4, 58], [709, 8, 9, [10, 11]], [111, 2]] }, expected: 709 },
@@ -455,6 +584,30 @@ export const DSA_PROBLEMS = [
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '🧩 Solution 2: Regex Match Grouping',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const encodeConsecutiveChars = (str) =>
+  str ? str.replace(/(.)\\1*/g, (group, ch) => \`\${group.length}\${ch}\`) : '';`
+      },
+      {
+        title: '👆 Solution 3: Two-Pointer Run Scanner',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const encodeConsecutiveChars = (str) => {
+  let out = '';
+  for (let i = 0; i < str.length; ) {
+    let j = i;
+    while (j < str.length && str[j] === str[i]) j++;
+    out += \`\${j - i}\${str[i]}\`;
+    i = j;
+  }
+  return out;
+};`
+      }
+    ],
     defaultInput: { str: 'abbcccddddeea' },
     testCases: [
       { input: { str: 'abbcccddddeea' }, expected: '1a2b3c4d2e1a' },
@@ -539,6 +692,31 @@ export const DSA_PROBLEMS = [
   sentence.trim() ? [...new Set(sentence.trim().split(/\\s+/))].join(' ') : '';`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '🧱 Solution 2: Reduce + Includes',
+        timeComplexity: 'O(N²)',
+        spaceComplexity: 'O(N)',
+        code: `const removeDuplicateWords = (sentence = '') =>
+  sentence
+    .trim()
+    .split(/\\s+/)
+    .filter(Boolean)
+    .reduce((acc, w) => (acc.includes(w) ? acc : [...acc, w]), [])
+    .join(' ');`
+      },
+      {
+        title: '🔍 Solution 3: Filter with indexOf',
+        timeComplexity: 'O(N²)',
+        spaceComplexity: 'O(N)',
+        code: `const removeDuplicateWords = (sentence = '') =>
+  sentence
+    .trim()
+    .split(/\\s+/)
+    .filter((word, idx, arr) => word && arr.indexOf(word) === idx)
+    .join(' ');`
+      }
+    ],
     defaultInput: { sentence: 'this is a test sentence and this test is good' },
     testCases: [
       { input: { sentence: 'this is a test sentence and this test is good' }, expected: 'this is a test sentence and good' },
@@ -637,6 +815,29 @@ export const DSA_PROBLEMS = [
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '🔤 Solution 2: Sort & Compare (One-Liner)',
+        timeComplexity: 'O(N log N)',
+        spaceComplexity: 'O(N)',
+        code: `const isAnagram = (s, t) =>
+  s.length === t.length && [...s].sort().join('') === [...t].sort().join('');`
+      },
+      {
+        title: '📦 Solution 3: Fixed 26-Char Frequency Array',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(1)',
+        code: `const isAnagram = (s, t) => {
+  if (s.length !== t.length) return false;
+  const freq = Array(26).fill(0);
+  for (let i = 0; i < s.length; i++) {
+    freq[s.charCodeAt(i) - 97]++;
+    freq[t.charCodeAt(i) - 97]--;
+  }
+  return freq.every((c) => c === 0);
+};`
+      }
+    ],
     defaultInput: { s: 'anagram', t: 'nagaram' },
     testCases: [{ input: { s: 'anagram', t: 'nagaram' }, expected: true }],
     stepGenerator: (input) => {
@@ -698,6 +899,37 @@ export const DSA_PROBLEMS = [
 };`,
     timeComplexity: 'O(N * K log K)',
     spaceComplexity: 'O(N * K)',
+    alternativeSolutions: [
+      {
+        title: '🧩 Solution 2: Reduce Grouping Object',
+        timeComplexity: 'O(N · K log K)',
+        spaceComplexity: 'O(N · K)',
+        code: `const groupAnagrams = (strs) =>
+  Object.values(
+    strs.reduce((acc, str) => {
+      const key = [...str].sort().join('');
+      (acc[key] ??= []).push(str);
+      return acc;
+    }, {})
+  );`
+      },
+      {
+        title: '🔢 Solution 3: Char-Count Signature Key',
+        timeComplexity: 'O(N · K)',
+        spaceComplexity: 'O(N · K)',
+        code: `const groupAnagrams = (strs) => {
+  const map = new Map();
+  for (const str of strs) {
+    const counts = Array(26).fill(0);
+    for (const ch of str) counts[ch.charCodeAt(0) - 97]++;
+    const key = counts.join('#');
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(str);
+  }
+  return [...map.values()];
+};`
+      }
+    ],
     defaultInput: { strs: ['eat', 'tea', 'tan', 'ate', 'nat', 'bat'] },
     testCases: [{ input: { strs: ['eat', 'tea', 'tan', 'ate', 'nat', 'bat'] }, expectedLength: 3 }],
     stepGenerator: (input) => {
@@ -751,6 +983,41 @@ export const DSA_PROBLEMS = [
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(K)',
+    alternativeSolutions: [
+      {
+        title: '🗺️ Solution 2: Map Last-Seen Index Jump',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(min(N, M))',
+        code: `const lengthOfLongestSubstring = (s) => {
+  const lastSeen = new Map();
+  let [left, maxLen] = [0, 0];
+  for (const [right, ch] of [...s].entries()) {
+    if (lastSeen.has(ch) && lastSeen.get(ch) >= left) {
+      left = lastSeen.get(ch) + 1;
+    }
+    lastSeen.set(ch, right);
+    maxLen = Math.max(maxLen, right - left + 1);
+  }
+  return maxLen;
+};`
+      },
+      {
+        title: '🔁 Solution 3: Brute Force Substring Check',
+        timeComplexity: 'O(N²)',
+        spaceComplexity: 'O(min(N, M))',
+        code: `const lengthOfLongestSubstring = (s) => {
+  let maxLen = 0;
+  for (let i = 0; i < s.length; i++) {
+    const seen = new Set();
+    for (let j = i; j < s.length && !seen.has(s[j]); j++) {
+      seen.add(s[j]);
+      maxLen = Math.max(maxLen, j - i + 1);
+    }
+  }
+  return maxLen;
+};`
+      }
+    ],
     defaultInput: { s: 'abcabcbb' },
     testCases: [{ input: { s: 'abcabcbb' }, expected: 3 }],
     stepGenerator: (input) => {
@@ -800,6 +1067,32 @@ export const DSA_PROBLEMS = [
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '👆 Solution 2: Two Pointers (Buy / Sell)',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(1)',
+        code: `const maxProfit = (prices) => {
+  let [buy, sell, best] = [0, 1, 0];
+  while (sell < prices.length) {
+    if (prices[buy] < prices[sell]) best = Math.max(best, prices[sell] - prices[buy]);
+    else buy = sell;
+    sell++;
+  }
+  return best;
+};`
+      },
+      {
+        title: '🧩 Solution 3: Functional Reduce',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(1)',
+        code: `const maxProfit = (prices) =>
+  prices.reduce(
+    ([min, best], price) => [Math.min(min, price), Math.max(best, price - min)],
+    [Infinity, 0]
+  )[1];`
+      }
+    ],
     defaultInput: { prices: [7, 1, 5, 3, 6, 4] },
     testCases: [{ input: { prices: [7, 1, 5, 3, 6, 4] }, expected: 5 }],
     stepGenerator: (input) => {
@@ -844,6 +1137,37 @@ export const DSA_PROBLEMS = [
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '🧩 Solution 2: Functional Reduce (Kadane)',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(1)',
+        code: `const maxSubArray = (nums) =>
+  nums.slice(1).reduce(
+    ([curr, best], num) => {
+      const next = Math.max(num, curr + num);
+      return [next, Math.max(best, next)];
+    },
+    [nums[0], nums[0]]
+  )[1];`
+      },
+      {
+        title: '🔁 Solution 3: Brute Force Subarrays',
+        timeComplexity: 'O(N²)',
+        spaceComplexity: 'O(1)',
+        code: `const maxSubArray = (nums) => {
+  let best = -Infinity;
+  for (let i = 0; i < nums.length; i++) {
+    let sum = 0;
+    for (let j = i; j < nums.length; j++) {
+      sum += nums[j];
+      best = Math.max(best, sum);
+    }
+  }
+  return best;
+};`
+      }
+    ],
     defaultInput: { nums: [-2, 1, -3, 4, -1, 2, 1, -5, 4] },
     testCases: [{ input: { nums: [-2, 1, -3, 4, -1, 2, 1, -5, 4] }, expected: 6 }],
     stepGenerator: (input) => {
@@ -894,6 +1218,30 @@ export const DSA_PROBLEMS = [
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '📦 Solution 2: Separate Prefix & Suffix Arrays',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const productExceptSelf = (nums) => {
+  const n = nums.length;
+  const left = Array(n).fill(1);
+  const right = Array(n).fill(1);
+  for (let i = 1; i < n; i++) left[i] = left[i - 1] * nums[i - 1];
+  for (let i = n - 2; i >= 0; i--) right[i] = right[i + 1] * nums[i + 1];
+  return nums.map((_, i) => left[i] * right[i]);
+};`
+      },
+      {
+        title: '🔁 Solution 3: Brute Force Filter Product',
+        timeComplexity: 'O(N²)',
+        spaceComplexity: 'O(N)',
+        code: `const productExceptSelf = (nums) =>
+  nums.map((_, i) =>
+    nums.reduce((prod, val, j) => (i === j ? prod : prod * val), 1)
+  );`
+      }
+    ],
     defaultInput: { nums: [1, 2, 3, 4] },
     testCases: [{ input: { nums: [1, 2, 3, 4] }, expected: [24, 12, 8, 6] }],
     stepGenerator: (input) => {
@@ -934,6 +1282,30 @@ export const DSA_PROBLEMS = [
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '📝 Solution 2: Overwrite & Zero-Fill',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(1)',
+        code: `const moveZeroes = (nums) => {
+  let write = 0;
+  for (const num of nums) {
+    if (num !== 0) nums[write++] = num;
+  }
+  nums.fill(0, write);
+  return nums;
+};`
+      },
+      {
+        title: '✨ Solution 3: Non-Zero Filter + Padding',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const moveZeroes = (nums) => {
+  const nonZero = nums.filter((n) => n !== 0);
+  return [...nonZero, ...Array(nums.length - nonZero.length).fill(0)];
+};`
+      }
+    ],
     defaultInput: { nums: [0, 1, 0, 3, 12] },
     testCases: [{ input: { nums: [0, 1, 0, 3, 12] }, expected: [1, 3, 12, 0, 0] }],
     stepGenerator: (input) => {
@@ -978,6 +1350,32 @@ export const DSA_PROBLEMS = [
   typeof s === 'string' ? [...s].reverse().join('') : [...s].reverse();`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '👆 Solution 2: Two-Pointer Destructuring Swap',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const reverseString = (s) => {
+  const arr = [...s];
+  let [left, right] = [0, arr.length - 1];
+  while (left < right) {
+    [arr[left], arr[right]] = [arr[right], arr[left]];
+    left++;
+    right--;
+  }
+  return typeof s === 'string' ? arr.join('') : arr;
+};`
+      },
+      {
+        title: '🌀 Solution 3: Functional ReduceRight',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const reverseString = (s) => {
+  const rev = [...s].reduceRight((acc, ch) => [...acc, ch], []);
+  return typeof s === 'string' ? rev.join('') : rev;
+};`
+      }
+    ],
     defaultInput: { s: 'antigravity' },
     testCases: [
       { input: { s: 'antigravity' }, expected: 'ytivargitna' },
@@ -1067,6 +1465,36 @@ export const DSA_PROBLEMS = [
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '👆 Solution 2: Two-Pointer on Cleaned String',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const isPalindrome = (s) => {
+  const clean = s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  let [left, right] = [0, clean.length - 1];
+  while (left < right) {
+    if (clean[left++] !== clean[right--]) return false;
+  }
+  return true;
+};`
+      },
+      {
+        title: '⚡ Solution 3: O(1) Space Two-Pointer Skip',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(1)',
+        code: `const isPalindrome = (s) => {
+  const isAlnum = (ch) => /[a-z0-9]/i.test(ch);
+  let [left, right] = [0, s.length - 1];
+  while (left < right) {
+    while (left < right && !isAlnum(s[left])) left++;
+    while (left < right && !isAlnum(s[right])) right--;
+    if (s[left++].toLowerCase() !== s[right--].toLowerCase()) return false;
+  }
+  return true;
+};`
+      }
+    ],
     defaultInput: { s: 'racecar' },
     testCases: [{ input: { s: 'racecar' }, expected: true }],
     stepGenerator: (input) => {
@@ -1139,6 +1567,54 @@ export const DSA_PROBLEMS = [
 };`,
     timeComplexity: 'O(N^2)',
     spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '🗺️ Solution 2: Hash Set Two-Sum per Pivot',
+        timeComplexity: 'O(N²)',
+        spaceComplexity: 'O(N)',
+        code: `const threeSum = (nums) => {
+  const sorted = [...nums].sort((a, b) => a - b);
+  const res = [];
+  for (let i = 0; i < sorted.length - 2; i++) {
+    if (i > 0 && sorted[i] === sorted[i - 1]) continue;
+    const seen = new Set();
+    for (let j = i + 1; j < sorted.length; j++) {
+      const comp = -(sorted[i] + sorted[j]);
+      if (seen.has(comp)) {
+        res.push([sorted[i], comp, sorted[j]]);
+        while (j + 1 < sorted.length && sorted[j] === sorted[j + 1]) j++;
+      }
+      seen.add(sorted[j]);
+    }
+  }
+  return res.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+};`
+      },
+      {
+        title: '🔁 Solution 3: Brute Force + Set Deduplication',
+        timeComplexity: 'O(N³)',
+        spaceComplexity: 'O(N)',
+        code: `const threeSum = (nums) => {
+  const sorted = [...nums].sort((a, b) => a - b);
+  const seen = new Set();
+  const res = [];
+  for (let i = 0; i < sorted.length - 2; i++) {
+    for (let j = i + 1; j < sorted.length - 1; j++) {
+      for (let k = j + 1; k < sorted.length; k++) {
+        if (sorted[i] + sorted[j] + sorted[k] === 0) {
+          const key = \`\${sorted[i]},\${sorted[j]},\${sorted[k]}\`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            res.push([sorted[i], sorted[j], sorted[k]]);
+          }
+        }
+      }
+    }
+  }
+  return res;
+};`
+      }
+    ],
     defaultInput: { nums: [-1, 0, 1, 2, -1, -4] },
     testCases: [
       { input: { nums: [-1, 0, 1, 2, -1, -4] }, expected: [[-1, -1, 2], [-1, 0, 1]] },
@@ -1260,6 +1736,37 @@ export const DSA_PROBLEMS = [
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '⚡ Solution 2: Two-Pointer Skip Shorter Walls',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(1)',
+        code: `const maxArea = (height) => {
+  let [left, right, best] = [0, height.length - 1, 0];
+  while (left < right) {
+    const minH = Math.min(height[left], height[right]);
+    best = Math.max(best, minH * (right - left));
+    while (left < right && height[left] <= minH) left++;
+    while (left < right && height[right] <= minH) right--;
+  }
+  return best;
+};`
+      },
+      {
+        title: '🔁 Solution 3: Brute Force All Pairs',
+        timeComplexity: 'O(N²)',
+        spaceComplexity: 'O(1)',
+        code: `const maxArea = (height) => {
+  let best = 0;
+  for (let i = 0; i < height.length; i++) {
+    for (let j = i + 1; j < height.length; j++) {
+      best = Math.max(best, Math.min(height[i], height[j]) * (j - i));
+    }
+  }
+  return best;
+};`
+      }
+    ],
     defaultInput: { height: [1, 8, 6, 2, 5, 4, 8, 3, 7] },
     testCases: [
       { input: { height: [1, 8, 6, 2, 5, 4, 8, 3, 7] }, expected: 49 },
@@ -1412,6 +1919,36 @@ function solution(str) {
 }`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '🗺️ Solution 2: Map-Based Stack Matcher',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const checkParentheses = (str) => {
+  const map = new Map([['(', ')'], ['{', '}'], ['[', ']']]);
+  const stack = [];
+  for (const ch of str) {
+    if (map.has(ch)) stack.push(map.get(ch));
+    else if (stack.pop() !== ch) return false;
+  }
+  return stack.length === 0;
+};`
+      },
+      {
+        title: '🔁 Solution 3: Iterative Pair Reduction',
+        timeComplexity: 'O(N²)',
+        spaceComplexity: 'O(N)',
+        code: `const checkParentheses = (str) => {
+  let prev;
+  let curr = str;
+  do {
+    prev = curr;
+    curr = curr.replace(/\\(\\)|\\{\\}|\\[\\]/g, '');
+  } while (curr !== prev);
+  return curr.length === 0;
+};`
+      }
+    ],
     defaultInput: { str: '{[()]}' },
     testCases: [
       { input: { str: '{[()]}' }, expected: true },
@@ -1535,6 +2072,41 @@ function solution(str) {
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '📊 Solution 2: Sort & Count Streak',
+        timeComplexity: 'O(N log N)',
+        spaceComplexity: 'O(N)',
+        code: `const longestConsecutive = (nums) => {
+  if (!nums.length) return 0;
+  const sorted = [...new Set(nums)].sort((a, b) => a - b);
+  let [curr, best] = [1, 1];
+  for (let i = 1; i < sorted.length; i++) {
+    curr = sorted[i] === sorted[i - 1] + 1 ? curr + 1 : 1;
+    best = Math.max(best, curr);
+  }
+  return best;
+};`
+      },
+      {
+        title: '🗺️ Solution 3: Boundary Length Map',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const longestConsecutive = (nums) => {
+  const len = new Map();
+  let best = 0;
+  for (const n of nums) {
+    if (len.has(n)) continue;
+    const left = len.get(n - 1) ?? 0;
+    const right = len.get(n + 1) ?? 0;
+    const total = left + right + 1;
+    len.set(n, total).set(n - left, total).set(n + right, total);
+    best = Math.max(best, total);
+  }
+  return best;
+};`
+      }
+    ],
     defaultInput: { nums: [100, 4, 200, 1, 3, 2] },
     testCases: [{ input: { nums: [100, 4, 200, 1, 3, 2] }, expected: 4 }],
     stepGenerator: (input) => {
@@ -1564,6 +2136,39 @@ function solution(str) {
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '🔁 Solution 2: Cumulative Sum Nested Loop',
+        timeComplexity: 'O(N²)',
+        spaceComplexity: 'O(1)',
+        code: `const subarraySum = (nums, k) => {
+  let count = 0;
+  for (let i = 0; i < nums.length; i++) {
+    let sum = 0;
+    for (let j = i; j < nums.length; j++) {
+      sum += nums[j];
+      if (sum === k) count++;
+    }
+  }
+  return count;
+};`
+      },
+      {
+        title: '🧩 Solution 3: Reduce with Prefix Map',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const subarraySum = (nums, k) => {
+  const map = new Map([[0, 1]]);
+  let sum = 0;
+  return nums.reduce((count, num) => {
+    sum += num;
+    const next = count + (map.get(sum - k) ?? 0);
+    map.set(sum, (map.get(sum) ?? 0) + 1);
+    return next;
+  }, 0);
+};`
+      }
+    ],
     defaultInput: { nums: [1, 1, 1], k: 2 },
     testCases: [{ input: { nums: [1, 1, 1], k: 2 }, expected: 2 }],
     stepGenerator: (input) => {
@@ -1592,6 +2197,32 @@ function solution(str) {
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '🪣 Solution 2: Bucket Sort O(N)',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const topKFrequent = (nums, k) => {
+  const freq = new Map();
+  for (const n of nums) freq.set(n, (freq.get(n) ?? 0) + 1);
+  const buckets = Array.from({ length: nums.length + 1 }, () => []);
+  for (const [num, count] of freq) buckets[count].push(num);
+  return buckets.flat().slice(-k).reverse();
+};`
+      },
+      {
+        title: '📦 Solution 3: Object Reduce + Sort',
+        timeComplexity: 'O(N log N)',
+        spaceComplexity: 'O(N)',
+        code: `const topKFrequent = (nums, k) => {
+  const counts = nums.reduce((acc, n) => ({ ...acc, [n]: (acc[n] ?? 0) + 1 }), {});
+  return Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, k)
+    .map(([key]) => Number(key));
+};`
+      }
+    ],
     defaultInput: { nums: [1, 1, 1, 2, 2, 3], k: 2 },
     testCases: [{ input: { nums: [1, 1, 1, 2, 2, 3], k: 2 }, expected: [1, 2] }],
     stepGenerator: (input) => {
@@ -1618,6 +2249,30 @@ function solution(str) {
 };`,
     timeComplexity: 'O(M+N)',
     spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '✨ Solution 2: Splice & Sort (Concise)',
+        timeComplexity: 'O((M+N) log(M+N))',
+        spaceComplexity: 'O(1)',
+        code: `const merge = (nums1, m, nums2, n) => {
+  nums1.splice(m, n, ...nums2);
+  return nums1.sort((a, b) => a - b);
+};`
+      },
+      {
+        title: '🔀 Solution 3: Forward Two-Pointer Copy',
+        timeComplexity: 'O(M + N)',
+        spaceComplexity: 'O(M)',
+        code: `const merge = (nums1, m, nums2, n) => {
+  const copy1 = nums1.slice(0, m);
+  let [p1, p2, p] = [0, 0, 0];
+  while (p < m + n) {
+    nums1[p++] = p2 >= n || (p1 < m && copy1[p1] <= nums2[p2]) ? copy1[p1++] : nums2[p2++];
+  }
+  return nums1;
+};`
+      }
+    ],
     defaultInput: { nums1: [1, 3, 5, 0, 0, 0], m: 3, nums2: [2, 4, 6], n: 3 },
     testCases: [{ input: { nums1: [1, 3, 5, 0, 0, 0], m: 3, nums2: [2, 4, 6], n: 3 }, expected: [1, 2, 3, 4, 5, 6] }],
     stepGenerator: (input) => {
@@ -1649,6 +2304,40 @@ function solution(str) {
 };`,
     timeComplexity: 'O(N log N)',
     spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '🧩 Solution 2: Functional Reduce',
+        timeComplexity: 'O(N log N)',
+        spaceComplexity: 'O(N)',
+        code: `const mergeIntervals = (intervals) =>
+  [...intervals]
+    .sort((a, b) => a[0] - b[0])
+    .reduce((acc, [start, end]) => {
+      const last = acc.at(-1);
+      if (last && start <= last[1]) last[1] = Math.max(last[1], end);
+      else acc.push([start, end]);
+      return acc;
+    }, []);`
+      },
+      {
+        title: '📌 Solution 3: Start/End Pointer Sweep',
+        timeComplexity: 'O(N log N)',
+        spaceComplexity: 'O(N)',
+        code: `const mergeIntervals = (intervals) => {
+  if (!intervals.length) return [];
+  const starts = intervals.map(([s]) => s).sort((a, b) => a - b);
+  const ends = intervals.map(([, e]) => e).sort((a, b) => a - b);
+  const res = [];
+  for (let i = 0, j = 0; i < intervals.length; i++) {
+    if (i === intervals.length - 1 || starts[i + 1] > ends[i]) {
+      res.push([starts[j], ends[i]]);
+      j = i + 1;
+    }
+  }
+  return res;
+};`
+      }
+    ],
     defaultInput: { intervals: [[1, 3], [2, 6], [8, 10], [15, 18]] },
     testCases: [{ input: { intervals: [[1, 3], [2, 6], [8, 10], [15, 18]] }, expected: [[1, 6], [8, 10], [15, 18]] }],
     stepGenerator: () => [{ stepIndex: 0, description: 'Merged Intervals: [[1,6],[8,10],[15,18]]', array: [{ value: '[1,6]', status: 'match' }, { value: '[8,10]', status: 'match' }, { value: '[15,18]', status: 'match' }] }]
@@ -1680,6 +2369,37 @@ function solution(str) {
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '✨ Solution 2: Push + MergeIntervals',
+        timeComplexity: 'O(N log N)',
+        spaceComplexity: 'O(N)',
+        code: `const insert = (intervals, newInterval) => {
+  const sorted = [...intervals, newInterval].sort((a, b) => a[0] - b[0]);
+  return sorted.reduce((acc, [s, e]) => {
+    const last = acc.at(-1);
+    if (last && s <= last[1]) last[1] = Math.max(last[1], e);
+    else acc.push([s, e]);
+    return acc;
+  }, []);
+};`
+      },
+      {
+        title: '🔀 Solution 3: Left / Overlap / Right Partition',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const insert = (intervals, [newStart, newEnd]) => {
+  const left = intervals.filter(([, e]) => e < newStart);
+  const right = intervals.filter(([s]) => s > newEnd);
+  const overlap = intervals.filter(([s, e]) => e >= newStart && s <= newEnd);
+  const merged = overlap.reduce(
+    ([s, e], [cs, ce]) => [Math.min(s, cs), Math.max(e, ce)],
+    [newStart, newEnd]
+  );
+  return [...left, merged, ...right];
+};`
+      }
+    ],
     defaultInput: { intervals: [[1, 3], [6, 9]], newInterval: [2, 5] },
     testCases: [{ input: { intervals: [[1, 3], [6, 9]], newInterval: [2, 5] }, expected: [[1, 5], [6, 9]] }],
     stepGenerator: () => [{ stepIndex: 0, description: 'Inserted Interval: [[1,5],[6,9]]', array: [{ value: '[1,5]', status: 'match' }, { value: '[6,9]', status: 'match' }] }]
@@ -1705,11 +2425,32 @@ function solution(str) {
 };`,
     timeComplexity: 'O(log N)',
     spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '🌀 Solution 2: Recursive Binary Search',
+        timeComplexity: 'O(log N)',
+        spaceComplexity: 'O(log N)',
+        code: `const search = (nums, target, left = 0, right = nums.length - 1) => {
+  if (left > right) return -1;
+  const mid = (left + right) >> 1;
+  if (nums[mid] === target) return mid;
+  return nums[mid] < target
+    ? search(nums, target, mid + 1, right)
+    : search(nums, target, left, mid - 1);
+};`
+      },
+      {
+        title: '🔍 Solution 3: Built-in indexOf (Linear)',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(1)',
+        code: `const search = (nums, target) => nums.indexOf(target);`
+      }
+    ],
     defaultInput: { nums: [1, 3, 5, 7, 9, 11, 13], target: 7 },
     testCases: [{ input: { nums: [1, 3, 5, 7, 9, 11, 13], target: 7 }, expected: 3 }],
     stepGenerator: (input) => {
       const nums = input?.nums || [1, 3, 5, 7, 9, 11, 13];
-      return [{ stepIndex: 0, description: 'Target 7 found at index 3', array: nums.map((v, i) => ({ value: v, status: i===3?'match':'default', index: i })) }];
+      return [{ stepIndex: 0, description: 'Target 7 found at index 3', array: nums.map((v, i) => ({ value: v, status: i === 3 ? 'match' : 'default', index: i })) }];
     }
   },
   {
@@ -1737,11 +2478,41 @@ function solution(str) {
 };`,
     timeComplexity: 'O(log N)',
     spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '🧭 Solution 2: Find Pivot + Binary Search',
+        timeComplexity: 'O(log N)',
+        spaceComplexity: 'O(1)',
+        code: `const searchRotated = (nums, target) => {
+  let [l, r] = [0, nums.length - 1];
+  while (l < r) {
+    const mid = (l + r) >> 1;
+    nums[mid] > nums[r] ? (l = mid + 1) : (r = mid);
+  }
+  const pivot = l;
+  [l, r] = target >= nums[pivot] && target <= nums[nums.length - 1]
+    ? [pivot, nums.length - 1]
+    : [0, pivot - 1];
+  while (l <= r) {
+    const mid = (l + r) >> 1;
+    if (nums[mid] === target) return mid;
+    nums[mid] < target ? (l = mid + 1) : (r = mid - 1);
+  }
+  return -1;
+};`
+      },
+      {
+        title: '🔍 Solution 3: Built-in indexOf (Linear)',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(1)',
+        code: `const searchRotated = (nums, target) => nums.indexOf(target);`
+      }
+    ],
     defaultInput: { nums: [4, 5, 6, 7, 0, 1, 2], target: 0 },
     testCases: [{ input: { nums: [4, 5, 6, 7, 0, 1, 2], target: 0 }, expected: 4 }],
     stepGenerator: (input) => {
       const nums = input?.nums || [4, 5, 6, 7, 0, 1, 2];
-      return [{ stepIndex: 0, description: 'Target 0 found at index 4', array: nums.map((v, i) => ({ value: v, status: i===4?'match':'default', index: i })) }];
+      return [{ stepIndex: 0, description: 'Target 0 found at index 4', array: nums.map((v, i) => ({ value: v, status: i === 4 ? 'match' : 'default', index: i })) }];
     }
   },
   {
@@ -1772,11 +2543,39 @@ function solution(str) {
 };`,
     timeComplexity: 'O(log N)',
     spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '✨ Solution 2: Built-in indexOf & lastIndexOf',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(1)',
+        code: `const searchRange = (nums, target) => [
+  nums.indexOf(target),
+  nums.lastIndexOf(target)
+];`
+      },
+      {
+        title: '🎯 Solution 3: Lower-Bound Helper',
+        timeComplexity: 'O(log N)',
+        spaceComplexity: 'O(1)',
+        code: `const searchRange = (nums, target) => {
+  const lowerBound = (x) => {
+    let [l, r] = [0, nums.length];
+    while (l < r) {
+      const mid = (l + r) >> 1;
+      nums[mid] < x ? (l = mid + 1) : (r = mid);
+    }
+    return l;
+  };
+  const first = lowerBound(target);
+  return nums[first] === target ? [first, lowerBound(target + 1) - 1] : [-1, -1];
+};`
+      }
+    ],
     defaultInput: { nums: [5, 7, 7, 8, 8, 10], target: 8 },
     testCases: [{ input: { nums: [5, 7, 7, 8, 8, 10], target: 8 }, expected: [3, 4] }],
     stepGenerator: (input) => {
       const nums = input?.nums || [5, 7, 7, 8, 8, 10];
-      return [{ stepIndex: 0, description: 'First & Last Position of 8: [3, 4]', array: nums.map((v, i) => ({ value: v, status: i===3||i===4?'match':'default', index: i })) }];
+      return [{ stepIndex: 0, description: 'First & Last Position of 8: [3, 4]', array: nums.map((v, i) => ({ value: v, status: i === 3 || i === 4 ? 'match' : 'default', index: i })) }];
     }
   },
   {
@@ -1797,6 +2596,26 @@ function solution(str) {
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '⚡ Solution 2: Bitwise XOR Cancellation',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(1)',
+        code: `const missingNumber = (nums) =>
+  nums.reduce((xor, num, i) => xor ^ num ^ i, nums.length);`
+      },
+      {
+        title: '📦 Solution 3: Set Lookup',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const missingNumber = (nums) => {
+  const set = new Set(nums);
+  for (let i = 0; i <= nums.length; i++) {
+    if (!set.has(i)) return i;
+  }
+};`
+      }
+    ],
     defaultInput: { nums: [3, 0, 1] },
     testCases: [{ input: { nums: [3, 0, 1] }, expected: 2 }],
     stepGenerator: (input) => {
@@ -1826,6 +2645,27 @@ function solution(str) {
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '📦 Solution 2: Set Tracker',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const findDuplicates = (nums) => {
+  const seen = new Set();
+  return nums.filter((n) => (seen.has(n) ? true : (seen.add(n), false)));
+};`
+      },
+      {
+        title: '🗺️ Solution 3: Frequency Map Filter',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const findDuplicates = (nums) => {
+  const freq = new Map();
+  for (const n of nums) freq.set(n, (freq.get(n) ?? 0) + 1);
+  return [...freq].filter(([, c]) => c > 1).map(([n]) => n).sort((a, b) => a - b);
+};`
+      }
+    ],
     defaultInput: { nums: [4, 3, 2, 7, 8, 2, 3, 1] },
     testCases: [{ input: { nums: [4, 3, 2, 7, 8, 2, 3, 1] }, expected: [2, 3] }],
     stepGenerator: (input) => {
@@ -1853,11 +2693,35 @@ function solution(str) {
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '✨ Solution 2: Set + Splice In-Place',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const removeDuplicates = (nums) => {
+  const unique = [...new Set(nums)];
+  nums.splice(0, nums.length, ...unique);
+  return unique.length;
+};`
+      },
+      {
+        title: '👆 Solution 3: For-Of Writer Pointer',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(1)',
+        code: `const removeDuplicates = (nums) => {
+  let k = 0;
+  for (const num of nums) {
+    if (k === 0 || num !== nums[k - 1]) nums[k++] = num;
+  }
+  return k;
+};`
+      }
+    ],
     defaultInput: { nums: [1, 1, 2, 2, 3, 4, 4, 5] },
     testCases: [{ input: { nums: [1, 1, 2, 2, 3, 4, 4, 5] }, expected: 5 }],
     stepGenerator: (input) => {
       const nums = input?.nums || [1, 1, 2, 2, 3, 4, 4, 5];
-      return [{ stepIndex: 0, description: 'Unique element count = 5', array: nums.map((v, i) => ({ value: v, status: i<5?'match':'default', index: i })) }];
+      return [{ stepIndex: 0, description: 'Unique element count = 5', array: nums.map((v, i) => ({ value: v, status: i < 5 ? 'match' : 'default', index: i })) }];
     }
   },
   {
@@ -1887,6 +2751,31 @@ function solution(str) {
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '✂️ Solution 2: Splice + Unshift',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const rotate = (nums, k) => {
+  const steps = k % nums.length;
+  nums.unshift(...nums.splice(nums.length - steps, steps));
+  return nums;
+};`
+      },
+      {
+        title: '🗺️ Solution 3: Index Mapping Copy',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const rotate = (nums, k) => {
+  const n = nums.length;
+  const copy = [...nums];
+  copy.forEach((val, i) => {
+    nums[(i + k) % n] = val;
+  });
+  return nums;
+};`
+      }
+    ],
     defaultInput: { nums: [1, 2, 3, 4, 5, 6, 7], k: 3 },
     testCases: [{ input: { nums: [1, 2, 3, 4, 5, 6, 7], k: 3 }, expected: [5, 6, 7, 1, 2, 3, 4] }],
     stepGenerator: (input) => {
@@ -1931,6 +2820,42 @@ function solution(str) {
   }, {});`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(K)',
+    alternativeSolutions: [
+      {
+        title: '🗺️ Solution 2: Map + Object.fromEntries',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const groupAndAggregate = (users) => {
+  const map = new Map();
+  for (const { role, score, name } of users) {
+    const entry = map.get(role) ?? { count: 0, totalScore: 0, members: [] };
+    entry.count++;
+    entry.totalScore += score;
+    entry.members.push(name);
+    map.set(role, entry);
+  }
+  return Object.fromEntries(map);
+};`
+      },
+      {
+        title: '✨ Solution 3: Object.groupBy + Map Values',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const groupAndAggregate = (users) => {
+  const grouped = users.reduce((acc, u) => ((acc[u.role] ??= []).push(u), acc), {});
+  return Object.fromEntries(
+    Object.entries(grouped).map(([role, list]) => [
+      role,
+      {
+        count: list.length,
+        totalScore: list.reduce((sum, u) => sum + u.score, 0),
+        members: list.map((u) => u.name)
+      }
+    ])
+  );
+};`
+      }
+    ],
     defaultInput: {
       users: [
         { name: 'Alice', role: 'admin', score: 10 },
@@ -1996,6 +2921,37 @@ function solution(str) {
   ]);`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '📚 Solution 2: Iterative Queue (BFS)',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const flattenTree = (nodes) => {
+  const queue = nodes.map((node) => ({ ...node, parentId: null }));
+  const res = [];
+  while (queue.length) {
+    const { id, name, parentId, children = [] } = queue.shift();
+    res.push({ id, name, parentId });
+    queue.push(...children.map((c) => ({ ...c, parentId: id })));
+  }
+  return res;
+};`
+      },
+      {
+        title: '🧩 Solution 3: Reduce Recursive Accumulator',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const flattenTree = (nodes, parentId = null) =>
+  nodes.reduce(
+    (acc, { id, name, children = [] }) => [
+      ...acc,
+      { id, name, parentId },
+      ...flattenTree(children, id)
+    ],
+    []
+  );`
+      }
+    ],
     defaultInput: {
       tree: [
         {
@@ -2034,6 +2990,33 @@ function solution(str) {
   path.split('.').reduceRight((acc, key) => ({ [key]: acc }), value);`,
     timeComplexity: 'O(K) where K is number of path keys',
     spaceComplexity: 'O(K)',
+    alternativeSolutions: [
+      {
+        title: '🔁 Solution 2: Iterative Reference Pointer',
+        timeComplexity: 'O(K)',
+        spaceComplexity: 'O(K)',
+        code: `const stringPathToObject = (path, value) => {
+  const keys = path.split('.');
+  const root = {};
+  let curr = root;
+  keys.forEach((key, idx) => {
+    curr = curr[key] = idx === keys.length - 1 ? value : {};
+  });
+  return root;
+};`
+      },
+      {
+        title: '🌀 Solution 3: Recursive Builder',
+        timeComplexity: 'O(K)',
+        spaceComplexity: 'O(K)',
+        code: `const stringPathToObject = (path, value) => {
+  const [head, ...rest] = path.split('.');
+  return rest.length
+    ? { [head]: stringPathToObject(rest.join('.'), value) }
+    : { [head]: value };
+};`
+      }
+    ],
     defaultInput: { path: 'a.b.c', value: 'someValue' },
     testCases: [
       { input: { path: 'a.b.c', value: 'someValue' }, expected: { a: { b: { c: 'someValue' } } } },
@@ -2104,6 +3087,40 @@ function solution(str) {
   }, {});`,
     timeComplexity: 'O(K)',
     spaceComplexity: 'O(K)',
+    alternativeSolutions: [
+      {
+        title: '📚 Solution 2: Iterative Stack',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const flattenObject = (obj) => {
+  const res = {};
+  const stack = Object.entries(obj).reverse();
+  while (stack.length) {
+    const [key, val] = stack.pop();
+    if (val && typeof val === 'object' && !Array.isArray(val)) {
+      stack.push(...Object.entries(val).map(([k, v]) => [\`\${key}.\${k}\`, v]).reverse());
+    } else {
+      res[key] = val;
+    }
+  }
+  return res;
+};`
+      },
+      {
+        title: '🌀 Solution 3: FlatMap + Object.fromEntries',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const flattenObject = (obj, prefix = '') =>
+  Object.fromEntries(
+    Object.entries(obj).flatMap(([k, v]) => {
+      const key = prefix ? \`\${prefix}.\${k}\` : k;
+      return v && typeof v === 'object' && !Array.isArray(v)
+        ? Object.entries(flattenObject(v, key))
+        : [[key, v]];
+    })
+  );`
+      }
+    ],
     defaultInput: { obj: { a: { b: { c: 1 } }, d: 2 } },
     testCases: [{ input: { obj: { a: { b: { c: 1 } }, d: 2 } }, expected: { 'a.b.c': 1, 'd': 2 } }],
     stepGenerator: () => [{ stepIndex: 0, description: 'Flattened Object: {"a.b.c": 1, "d": 2}', hashMap: [{ key: 'a.b.c', value: '1' }, { key: 'd', value: '2' }] }]
@@ -2126,6 +3143,34 @@ function solution(str) {
     .reduce((acc, key) => acc?.[key], obj) ?? defaultValue;`,
     timeComplexity: 'O(K)',
     spaceComplexity: 'O(K)',
+    alternativeSolutions: [
+      {
+        title: '🔁 Solution 2: For-Of Traversal with Null Check',
+        timeComplexity: 'O(K)',
+        spaceComplexity: 'O(K)',
+        code: `const getProperty = (obj, path, defaultValue = undefined) => {
+  const keys = path.replace(/\\[(\\d+)\\]/g, '.$1').split('.').filter(Boolean);
+  let curr = obj;
+  for (const key of keys) {
+    if (curr == null) return defaultValue;
+    curr = curr[key];
+  }
+  return curr ?? defaultValue;
+};`
+      },
+      {
+        title: '🌀 Solution 3: Recursive Path Resolver',
+        timeComplexity: 'O(K)',
+        spaceComplexity: 'O(K)',
+        code: `const getProperty = (obj, path, defaultValue = undefined) => {
+  const keys = Array.isArray(path)
+    ? path
+    : path.replace(/\\[(\\d+)\\]/g, '.$1').split('.').filter(Boolean);
+  if (!keys.length) return obj ?? defaultValue;
+  return obj == null ? defaultValue : getProperty(obj[keys[0]], keys.slice(1), defaultValue);
+};`
+      }
+    ],
     defaultInput: { obj: { a: [{ b: { c: 42 } }] }, path: 'a[0].b.c' },
     testCases: [{ input: { obj: { a: [{ b: { c: 42 } }] }, path: 'a[0].b.c' }, expected: 42 }],
     stepGenerator: () => [{ stepIndex: 0, description: 'Resolved path "a[0].b.c" -> 42', variables: { result: 42 } }]
@@ -2153,11 +3198,36 @@ function solution(str) {
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '🧩 Solution 2: Using Reduce Internally',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `Array.prototype.myMap = function (callback, thisArg) {
+  return this.reduce((acc, val, i, arr) => {
+    acc[i] = callback.call(thisArg, val, i, arr);
+    return acc;
+  }, Array(this.length));
+};`
+      },
+      {
+        title: '🔁 Solution 3: For-Each Index Push',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `Array.prototype.myMap = function (callback, thisArg) {
+  const res = [];
+  for (let i = 0; i < this.length; i++) {
+    if (Object.hasOwn(this, i)) res.push(callback.call(thisArg, this[i], i, this));
+  }
+  return res;
+};`
+      }
+    ],
     defaultInput: { arr: [1, 2, 3, 4] },
     testCases: [{ input: { arr: [1, 2, 3, 4] }, expected: [2, 4, 6, 8] }],
     stepGenerator: (input) => {
       const arr = input?.arr || [1, 2, 3, 4];
-      return [{ stepIndex: 0, description: 'Transformed array: [2, 4, 6, 8]', array: arr.map(v => ({ value: v*2, status: 'match' })) }];
+      return [{ stepIndex: 0, description: 'Transformed array: [2, 4, 6, 8]', array: arr.map(v => ({ value: v * 2, status: 'match' })) }];
     }
   },
   {
@@ -2181,6 +3251,34 @@ function solution(str) {
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '🧩 Solution 2: Using Reduce Internally',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `Array.prototype.myFilter = function (callback, thisArg) {
+  return this.reduce((acc, val, i, arr) => {
+    if (callback.call(thisArg, val, i, arr)) acc.push(val);
+    return acc;
+  }, []);
+};`
+      },
+      {
+        title: '🛡️ Solution 3: Strict Type Check + Object.hasOwn',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `Array.prototype.myFilter = function (callback, thisArg) {
+  if (typeof callback !== 'function') throw new TypeError('Callback must be a function');
+  const res = [];
+  for (let i = 0; i < this.length; i++) {
+    if (Object.hasOwn(this, i) && callback.call(thisArg, this[i], i, this)) {
+      res.push(this[i]);
+    }
+  }
+  return res;
+};`
+      }
+    ],
     defaultInput: { arr: [1, 2, 3, 4, 5, 6] },
     testCases: [{ input: { arr: [1, 2, 3, 4, 5, 6] }, expected: [2, 4, 6] }],
     stepGenerator: () => [{ stepIndex: 0, description: 'Filtered evens: [2, 4, 6]', array: [{ value: 2, status: 'match' }, { value: 4, status: 'match' }, { value: 6, status: 'match' }] }]
@@ -2206,6 +3304,32 @@ function solution(str) {
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '🛡️ Solution 2: Empty-Array Guard + Nullish Check',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(1)',
+        code: `Array.prototype.myReduce = function (callback, initialValue) {
+  const hasInitial = arguments.length >= 2;
+  if (!this.length && !hasInitial) throw new TypeError('Reduce of empty array');
+  let acc = hasInitial ? initialValue : this[0];
+  for (let i = hasInitial ? 0 : 1; i < this.length; i++) {
+    if (Object.hasOwn(this, i)) acc = callback(acc, this[i], i, this);
+  }
+  return acc;
+};`
+      },
+      {
+        title: '🌀 Solution 3: Recursive Reduce',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `Array.prototype.myReduce = function (callback, initialValue) {
+  const step = (idx, acc) =>
+    idx >= this.length ? acc : step(idx + 1, callback(acc, this[idx], idx, this));
+  return arguments.length >= 2 ? step(0, initialValue) : step(1, this[0]);
+};`
+      }
+    ],
     defaultInput: { arr: [1, 2, 3, 4], initialValue: 0 },
     testCases: [{ input: { arr: [1, 2, 3, 4], initialValue: 0 }, expected: 10 }],
     stepGenerator: () => [{ stepIndex: 0, description: 'Accumulated sum = 10', variables: { acc: 10 } }]
@@ -2234,6 +3358,32 @@ function solution(str) {
 };`,
     timeComplexity: 'O(1)',
     spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '⚡ Solution 2: Async/Await Microtask Behavior',
+        timeComplexity: 'O(1)',
+        spaceComplexity: 'O(1)',
+        code: `const eventLoopDemo = async () => {
+  const logs = ['1: Sync Start'];
+  setTimeout(() => logs.push('4: Macrotask (setTimeout)'), 0);
+  await Promise.resolve();
+  logs.push('3: Microtask (after await)');
+  return logs;
+};`
+      },
+      {
+        title: '🔄 Solution 3: queueMicrotask API',
+        timeComplexity: 'O(1)',
+        spaceComplexity: 'O(1)',
+        code: `const eventLoopDemo = () => {
+  const logs = ['1: Sync Start'];
+  setTimeout(() => logs.push('4: Macrotask (setTimeout)'), 0);
+  queueMicrotask(() => logs.push('3: Microtask (queueMicrotask)'));
+  logs.push('2: Sync End');
+  return logs;
+};`
+      }
+    ],
     defaultInput: { run: true },
     testCases: [{ input: { run: true }, expected: ['1: Sync Start', '2: Sync End', '3: Microtask (Promise)', '4: Macrotask (setTimeout)'] }],
     stepGenerator: () => [
@@ -2262,6 +3412,32 @@ function solution(str) {
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '✅ Solution 2: Block-Scoped `let` Fix',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const closureLoopLet = () => {
+  const result = [];
+  for (let i = 0; i < 3; i++) {
+    setTimeout(() => result.push(i), 0);
+  }
+  return result;
+};`
+      },
+      {
+        title: '🔒 Solution 3: IIFE Closure Capture (Pre-ES6 Fix)',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const closureLoopIIFE = () => {
+  const result = [];
+  for (var i = 0; i < 3; i++) {
+    ((captured) => setTimeout(() => result.push(captured), 0))(i);
+  }
+  return result;
+};`
+      }
+    ],
     defaultInput: { run: true },
     testCases: [{ input: { run: true }, expected: [3, 3, 3] }],
     stepGenerator: () => [{ stepIndex: 0, description: 'Shared var i reached 3. Timeouts print: [3, 3, 3]', variables: { output: '[3, 3, 3]' } }]
@@ -2311,6 +3487,27 @@ function solution(str) {
 };`,
     timeComplexity: 'O(N)',
     spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '🧩 Solution 2: Extract Vowels + Replace',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const reverseVowels = (s) => {
+  const vowels = s.match(/[aeiou]/gi) ?? [];
+  return s.replace(/[aeiou]/gi, () => vowels.pop());
+};`
+      },
+      {
+        title: '📚 Solution 3: Stack Pass + Rebuild',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const reverseVowels = (s) => {
+  const isVowel = (ch) => 'aeiouAEIOU'.includes(ch);
+  const stack = [...s].filter(isVowel);
+  return [...s].map((ch) => (isVowel(ch) ? stack.pop() : ch)).join('');
+};`
+      }
+    ],
     defaultInput: { s: 'hello' },
     testCases: [
       { input: { s: 'hello' }, expected: 'holle' },

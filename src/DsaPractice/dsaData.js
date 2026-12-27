@@ -3597,4 +3597,1545 @@ function solution(str) {
       return steps;
     }
   }
+  ,
+  {
+    id: 'first-missing-positive',
+    number: 44,
+    title: 'First Missing Positive Integer',
+    category: 'Arrays & Hashing',
+    difficulty: 'Hard',
+    memoryTrick: '💡 In-Place Index Marking: Clamp values <=0 or >n to n+1, negate nums[val-1] to mark presence, then first positive index + 1 is the answer!',
+    description: 'Given an unsorted integer array nums, return the smallest missing positive integer in O(N) time and O(1) auxiliary space.',
+    examples: [
+      { input: 'nums = [3, 4, -1, 1]', output: '2' },
+      { input: 'nums = [1, 2, 0]', output: '3' }
+    ],
+    pseudocode: `function firstMissingPositive(nums):
+    replace <=0 or >n with n+1
+    for each num: mark nums[abs(num)-1] negative
+    return first index i where nums[i] > 0 -> i + 1`,
+    jsCode: `const firstMissingPositive = (nums) => {
+  const n = nums.length;
+  for (let i = 0; i < n; i++) {
+    if (nums[i] <= 0 || nums[i] > n) nums[i] = n + 1;
+  }
+  for (let i = 0; i < n; i++) {
+    const num = Math.abs(nums[i]);
+    if (num <= n) nums[num - 1] = -Math.abs(nums[num - 1]);
+  }
+  for (let i = 0; i < n; i++) {
+    if (nums[i] > 0) return i + 1;
+  }
+  return n + 1;
+};`,
+    timeComplexity: 'O(N)',
+    spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '📦 Solution 2: Hash Set Lookup',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const firstMissingPositive = (nums) => {
+  const set = new Set(nums);
+  let candidate = 1;
+  while (set.has(candidate)) candidate++;
+  return candidate;
+};`
+      },
+      {
+        title: '📊 Solution 3: Sort & Scan Positives',
+        timeComplexity: 'O(N log N)',
+        spaceComplexity: 'O(N)',
+        code: `const firstMissingPositive = (nums) => {
+  let missing = 1;
+  for (const num of [...nums].sort((a, b) => a - b)) {
+    if (num === missing) missing++;
+  }
+  return missing;
+};`
+      }
+    ],
+    defaultInput: { nums: [3, 4, -1, 1] },
+    testCases: [
+      { input: { nums: [3, 4, -1, 1] }, expected: 2 },
+      { input: { nums: [1, 2, 0] }, expected: 3 },
+      { input: { nums: [7, 8, 9, 11, 12] }, expected: 1 }
+    ],
+    stepGenerator: (input) => {
+      const nums = [...(input?.nums || [3, 4, -1, 1])];
+      const set = new Set(nums);
+      let candidate = 1;
+      while (set.has(candidate)) candidate++;
+      return [
+        {
+          stepIndex: 0,
+          description: `Scan positives starting from 1. Smallest missing positive in [${nums.join(', ')}] is ${candidate}.`,
+          array: nums.map((v, i) => ({ value: v, status: v > 0 ? 'visited' : 'default', index: i })),
+          variables: { result: candidate }
+        }
+      ];
+    }
+  },
+  {
+    id: 'flatten-nested-array',
+    number: 45,
+    title: 'Flatten Deeply Nested Array',
+    category: 'Arrays & Hashing',
+    difficulty: 'Easy',
+    memoryTrick: '💡 ES2019 arr.flat(Infinity) flattens any depth in one call; for interviews, use recursive reduce() or an iterative stack.',
+    description: 'Given a multi-dimensional nested array, flatten it into a single-level array.',
+    examples: [{ input: 'arr = [1, [2, [3, [4]], 5]]', output: '[1, 2, 3, 4, 5]' }],
+    pseudocode: `function flattenArray(arr):
+    return arr.flat(Infinity)`,
+    jsCode: `const flattenArray = (arr) => arr.flat(Infinity);`,
+    timeComplexity: 'O(N)',
+    spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '🌀 Solution 2: Recursive Reduce',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(D)',
+        code: `const flattenArray = (arr) =>
+  arr.reduce(
+    (flat, item) => flat.concat(Array.isArray(item) ? flattenArray(item) : item),
+    []
+  );`
+      },
+      {
+        title: '📚 Solution 3: Iterative Stack (No Recursion Limit)',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const flattenArray = (arr) => {
+  const stack = [...arr];
+  const result = [];
+  while (stack.length) {
+    const next = stack.pop();
+    if (Array.isArray(next)) stack.push(...next);
+    else result.push(next);
+  }
+  return result.reverse();
+};`
+      }
+    ],
+    defaultInput: { arr: [1, [2, [3, [4]], 5]] },
+    testCases: [
+      { input: { arr: [1, [2, [3, [4]], 5]] }, expected: [1, 2, 3, 4, 5] },
+      { input: { arr: [[1, 2], [3, [4, 5]]] }, expected: [1, 2, 3, 4, 5] }
+    ],
+    stepGenerator: (input) => {
+      const arr = input?.arr || [1, [2, [3, [4]], 5]];
+      const flat = arr.flat(Infinity);
+      return [{ stepIndex: 0, description: `Flattened to [${flat.join(', ')}]`, array: flat.map((v, i) => ({ value: v, status: 'match', index: i })), variables: { length: flat.length } }];
+    }
+  },
+  {
+    id: 'deep-clone-object',
+    number: 46,
+    title: 'Deep Clone Object',
+    category: 'Object Manipulation',
+    difficulty: 'Medium',
+    memoryTrick: '💡 Recursively copy arrays and plain objects (handling null & primitives), or use modern structuredClone(obj).',
+    description: 'Create a deep copy of a nested JavaScript object or array so mutating the clone does not affect the original.',
+    examples: [{ input: 'obj = { a: 1, b: { c: 2 } }', output: '{ a: 1, b: { c: 2 } }' }],
+    pseudocode: `function deepClone(obj):
+    if primitive or null return obj
+    clone = Array.isArray(obj) ? [] : {}
+    for key in Object.keys(obj): clone[key] = deepClone(obj[key])
+    return clone`,
+    jsCode: `const deepClone = (obj) => {
+  if (obj === null || typeof obj !== 'object') return obj;
+  const clone = Array.isArray(obj) ? [] : {};
+  for (const key of Object.keys(obj)) {
+    clone[key] = deepClone(obj[key]);
+  }
+  return clone;
+};`,
+    timeComplexity: 'O(N)',
+    spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '⚡ Solution 2: Native structuredClone (ES2022+)',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const deepClone = (obj) => structuredClone(obj);`
+      },
+      {
+        title: '📄 Solution 3: JSON Serialization (JSON-safe Data)',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const deepClone = (obj) => JSON.parse(JSON.stringify(obj));`
+      }
+    ],
+    defaultInput: { obj: { a: 1, b: { c: 2 } } },
+    testCases: [{ input: { obj: { a: 1, b: { c: 2 } } }, expected: { a: 1, b: { c: 2 } } }],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Recursively cloned all nested keys into a new object reference.', variables: { status: 'Deep Cloned' } }]
+  },
+  {
+    id: 'circular-reference-detection',
+    number: 47,
+    title: 'Detect Circular Reference in Object',
+    category: 'Object Manipulation',
+    difficulty: 'Medium',
+    memoryTrick: '💡 Pass a Set of visited object references down DFS recursion. If an object is already in seen, it is circular!',
+    description: 'Determine whether a JavaScript object or array contains a circular reference.',
+    examples: [{ input: 'const a = {}; a.self = a;', output: 'true' }],
+    pseudocode: `function hasCircularReference(obj, seen = new Set()):
+    if primitive return false
+    if seen.has(obj) return true
+    seen.add(obj)
+    return Object.values(obj).some(v => hasCircularReference(v, seen))`,
+    jsCode: `const hasCircularReference = (obj, seen) => {
+  seen ??= new Set();
+  if (obj === null || typeof obj !== 'object') return false;
+  if (seen.has(obj)) return true;
+  seen.add(obj);
+  return Object.values(obj).some((value) => hasCircularReference(value, seen));
+};`,
+    timeComplexity: 'O(N)',
+    spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '📚 Solution 2: Iterative DFS with WeakSet',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const hasCircularReference = (root) => {
+  const seen = new WeakSet();
+  const stack = [root];
+  while (stack.length) {
+    const curr = stack.pop();
+    if (curr && typeof curr === 'object') {
+      if (seen.has(curr)) return true;
+      seen.add(curr);
+      stack.push(...Object.values(curr));
+    }
+  }
+  return false;
+};`
+      },
+      {
+        title: '🛡️ Solution 3: JSON.stringify Try/Catch',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const hasCircularReference = (obj) => {
+  try {
+    JSON.stringify(obj);
+    return false;
+  } catch {
+    return true;
+  }
+};`
+      }
+    ],
+    defaultInput: { obj: { a: 1, b: { c: 2 } } },
+    testCases: [{ input: { obj: { a: 1, b: { c: 2 } } }, expected: false }],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Traversed object graph with Set tracking visited references.', variables: { circular: false } }]
+  },
+  {
+    id: 'object-difference',
+    number: 48,
+    title: 'Object Difference (Added / Removed / Modified)',
+    category: 'Object Manipulation',
+    difficulty: 'Medium',
+    memoryTrick: '💡 Compare keys from both objects: missing in obj2 -> removed, missing in obj1 -> added, unequal values -> modified.',
+    description: 'Compute a diff object describing added, removed, and modified properties between two objects.',
+    examples: [{ input: 'obj1 = { a: 1, b: 2 }, obj2 = { a: 1, b: 3, c: 4 }', output: '{ b: { type: "modified", oldValue: 2, newValue: 3 }, c: { type: "added", value: 4 } }' }],
+    pseudocode: `function objectDiff(obj1, obj2):
+    check keys of obj1 for removed/modified
+    check keys of obj2 for added`,
+    jsCode: `const objectDiff = (obj1, obj2) => {
+  const diff = {};
+  for (const key of Object.keys(obj1)) {
+    if (!(key in obj2)) {
+      diff[key] = { type: 'removed', value: obj1[key] };
+    } else if (JSON.stringify(obj1[key]) !== JSON.stringify(obj2[key])) {
+      diff[key] = { type: 'modified', oldValue: obj1[key], newValue: obj2[key] };
+    }
+  }
+  for (const key of Object.keys(obj2)) {
+    if (!(key in obj1)) diff[key] = { type: 'added', value: obj2[key] };
+  }
+  return diff;
+};`,
+    timeComplexity: 'O(N)',
+    spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '🧩 Solution 2: Unified Set of Keys + Reduce',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const objectDiff = (obj1, obj2) =>
+  [...new Set([...Object.keys(obj1), ...Object.keys(obj2)])].reduce((diff, key) => {
+    if (!(key in obj2)) diff[key] = { type: 'removed', value: obj1[key] };
+    else if (!(key in obj1)) diff[key] = { type: 'added', value: obj2[key] };
+    else if (JSON.stringify(obj1[key]) !== JSON.stringify(obj2[key])) {
+      diff[key] = { type: 'modified', oldValue: obj1[key], newValue: obj2[key] };
+    }
+    return diff;
+  }, {});`
+      },
+      {
+        title: '🗺️ Solution 3: Object.fromEntries Filter',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const objectDiff = (obj1, obj2) => {
+  const keys = new Set([...Object.keys(obj1), ...Object.keys(obj2)]);
+  return Object.fromEntries(
+    [...keys]
+      .map((k) => {
+        if (!(k in obj2)) return [k, { type: 'removed', value: obj1[k] }];
+        if (!(k in obj1)) return [k, { type: 'added', value: obj2[k] }];
+        if (JSON.stringify(obj1[k]) !== JSON.stringify(obj2[k])) {
+          return [k, { type: 'modified', oldValue: obj1[k], newValue: obj2[k] }];
+        }
+        return null;
+      })
+      .filter(Boolean)
+  );
+};`
+      }
+    ],
+    defaultInput: { obj1: { a: 1, b: 2 }, obj2: { a: 1, b: 3, c: 4 } },
+    testCases: [
+      {
+        input: { obj1: { a: 1, b: 2 }, obj2: { a: 1, b: 3, c: 4 } },
+        expected: { b: { type: 'modified', oldValue: 2, newValue: 3 }, c: { type: 'added', value: 4 } }
+      }
+    ],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Compared obj1 and obj2 keys for added, removed, and modified entries.', variables: { status: 'Diff computed' } }]
+  },
+  {
+    id: 'object-schema-validator',
+    number: 49,
+    title: 'Object Schema Validator',
+    category: 'Object Manipulation',
+    difficulty: 'Medium',
+    memoryTrick: '💡 Loop through schema keys: verify required presence, typeof match, and recurse when schema[key].properties exists.',
+    description: 'Validate an object against a schema defining required fields, types, and nested object properties.',
+    examples: [{ input: 'obj = { name: "Anirban", age: 25 }, schema = { name: { type: "string", required: true }, age: { type: "number" } }', output: 'true' }],
+    pseudocode: `function validateSchema(obj, schema):
+    for key in schema:
+        check required, typeof, and nested properties`,
+    jsCode: `const validateSchema = (obj, schema) =>
+  Object.entries(schema).every(([key, rules]) => {
+    if (rules.required && !(key in obj)) return false;
+    if (key in obj && typeof obj[key] !== rules.type) return false;
+    if (rules.type === 'object' && rules.properties && key in obj) {
+      return validateSchema(obj[key], rules.properties);
+    }
+    return true;
+  });`,
+    timeComplexity: 'O(N)',
+    spaceComplexity: 'O(D)',
+    alternativeSolutions: [
+      {
+        title: '🔁 Solution 2: Imperative For-In Loop',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(D)',
+        code: `const validateSchema = (obj, schema) => {
+  for (const key in schema) {
+    if (schema[key].required && !(key in obj)) return false;
+    if (key in obj && typeof obj[key] !== schema[key].type) return false;
+    if (schema[key].type === 'object' && schema[key].properties && key in obj) {
+      if (!validateSchema(obj[key], schema[key].properties)) return false;
+    }
+  }
+  return true;
+};`
+      },
+      {
+        title: '📋 Solution 3: Collect Validation Errors',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const validateSchema = (obj, schema) => {
+  const errors = [];
+  for (const [key, rules] of Object.entries(schema)) {
+    if (rules.required && !(key in obj)) errors.push(\`\${key} is required\`);
+    else if (key in obj && typeof obj[key] !== rules.type) errors.push(\`\${key} invalid type\`);
+    else if (rules.type === 'object' && rules.properties && key in obj) {
+      if (!validateSchema(obj[key], rules.properties)) errors.push(\`\${key} nested invalid\`);
+    }
+  }
+  return errors.length === 0;
+};`
+      }
+    ],
+    defaultInput: {
+      obj: { name: 'Anirban', age: 25 },
+      schema: { name: { type: 'string', required: true }, age: { type: 'number', required: true } }
+    },
+    testCases: [
+      {
+        input: {
+          obj: { name: 'Anirban', age: 25 },
+          schema: { name: { type: 'string', required: true }, age: { type: 'number', required: true } }
+        },
+        expected: true
+      },
+      {
+        input: {
+          obj: { age: '25' },
+          schema: { name: { type: 'string', required: true }, age: { type: 'number' } }
+        },
+        expected: false
+      }
+    ],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Validated required fields, types, and nested schema rules.', variables: { valid: true } }]
+  },
+  {
+    id: 'observable-object-proxy',
+    number: 50,
+    title: 'Observable Object (ES6 Proxy)',
+    category: 'Object Manipulation',
+    difficulty: 'Medium',
+    memoryTrick: '💡 Wrap target in new Proxy(obj, { set }) and notify subscribed callbacks stored in a Map<prop, Set<fn>>.',
+    description: 'Implement a reactive Observable object using ES6 Proxy that notifies property subscribers when values change.',
+    examples: [{ input: 'obs.subscribe("age", fn); obs.age = 30;', output: 'fn(30, oldAge) called' }],
+    pseudocode: `class Observable:
+    Proxy set trap triggers observers.get(prop)`,
+    jsCode: `class Observable {
+  constructor(obj) {
+    this.observers = new Map();
+    this.proxy = new Proxy(obj, {
+      set: (target, prop, value) => {
+        const oldValue = target[prop];
+        target[prop] = value;
+        this.observers.get(prop)?.forEach((cb) => cb(value, oldValue));
+        return true;
+      }
+    });
+  }
+  subscribe(prop, cb) {
+    if (!this.observers.has(prop)) this.observers.set(prop, new Set());
+    this.observers.get(prop).add(cb);
+    return { unsubscribe: () => this.observers.get(prop).delete(cb) };
+  }
+}`,
+    timeComplexity: 'O(1) per set',
+    spaceComplexity: 'O(S)',
+    alternativeSolutions: [
+      {
+        title: '🏭 Solution 2: Factory Function with Proxy',
+        timeComplexity: 'O(1) per set',
+        spaceComplexity: 'O(S)',
+        code: `const createObservable = (obj) => {
+  const listeners = new Map();
+  const proxy = new Proxy(obj, {
+    set(target, prop, val) {
+      const prev = target[prop];
+      target[prop] = val;
+      listeners.get(prop)?.forEach((fn) => fn(val, prev));
+      return true;
+    }
+  });
+  const subscribe = (prop, fn) => {
+    if (!listeners.has(prop)) listeners.set(prop, new Set());
+    listeners.get(prop).add(fn);
+    return () => listeners.get(prop).delete(fn);
+  };
+  return { proxy, subscribe };
+};`
+      },
+      {
+        title: '📡 Solution 3: Object.defineProperty Reactive',
+        timeComplexity: 'O(1) per set',
+        spaceComplexity: 'O(S)',
+        code: `const makeReactive = (obj, onChange) => {
+  Object.keys(obj).forEach((key) => {
+    let value = obj[key];
+    Object.defineProperty(obj, key, {
+      get: () => value,
+      set: (next) => {
+        const prev = value;
+        value = next;
+        onChange(key, next, prev);
+      }
+    });
+  });
+  return obj;
+};`
+      }
+    ],
+    defaultInput: { note: 'Proxy observer pattern' },
+    testCases: [{ input: { note: 'Proxy observer' }, expected: true }],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Proxy intercepts property writes and notifies subscribed listeners.', variables: { pattern: 'ES6 Proxy' } }]
+  },
+  {
+    id: 'polyfill-promise-all',
+    number: 51,
+    title: 'Polyfill: Promise.all',
+    category: 'Async & Polyfills',
+    difficulty: 'Medium',
+    memoryTrick: '💡 Wrap each item in Promise.resolve(), store result at its original index, increment completed counter, resolve when completed === promises.length.',
+    description: 'Implement a custom Promise.all polyfill that resolves with an ordered array of results or rejects on the first failure.',
+    examples: [{ input: 'myPromiseAll([Promise.resolve(1), 2, Promise.resolve(3)])', output: '[1, 2, 3]' }],
+    pseudocode: `function myPromiseAll(promises):
+    return new Promise((resolve, reject) => ...)`,
+    jsCode: `const myPromiseAll = (promises) =>
+  new Promise((resolve, reject) => {
+    const results = Array(promises.length);
+    let completed = 0;
+    if (!promises.length) return resolve(results);
+
+    promises.forEach((p, idx) => {
+      Promise.resolve(p)
+        .then((val) => {
+          results[idx] = val;
+          if (++completed === promises.length) resolve(results);
+        })
+        .catch(reject);
+    });
+  });`,
+    timeComplexity: 'O(N)',
+    spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '⚡ Solution 2: Async/Await Sequential Loop',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const myPromiseAll = async (promises) => {
+  const results = [];
+  for (const p of promises) {
+    results.push(await Promise.resolve(p));
+  }
+  return results;
+};`
+      },
+      {
+        title: '🧩 Solution 3: Reduce Promise Chaining',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const myPromiseAll = (promises) =>
+  promises.reduce(
+    (acc, p) =>
+      acc.then((res) => Promise.resolve(p).then((val) => [...res, val])),
+    Promise.resolve([])
+  );`
+      }
+    ],
+    defaultInput: { values: [1, 2, 3] },
+    testCases: [{ input: { values: [1, 2, 3] }, expected: [1, 2, 3] }],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Resolves all promises preserving input order.', variables: { result: '[1, 2, 3]' } }]
+  },
+  {
+    id: 'implement-debounce',
+    number: 52,
+    title: 'Implement Debounce',
+    category: 'Async & Polyfills',
+    difficulty: 'Easy',
+    memoryTrick: '💡 Closure stores timeoutId; every call runs clearTimeout(timeoutId) and schedules a new setTimeout(delay).',
+    description: 'Implement a debounce(fn, delay) utility that delays invoking fn until after delay ms have elapsed since the last call.',
+    examples: [{ input: 'const debounced = debounce(fn, 300)', output: 'Executes once 300ms after last call' }],
+    pseudocode: `function debounce(fn, delay):
+    let timer
+    return (...args) => clearTimeout(timer); timer = setTimeout(...)`,
+    jsCode: `const debounce = (fn, delay = 300) => {
+  let timeoutId;
+  return function (...args) {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => fn.apply(this, args), delay);
+  };
+};`,
+    timeComplexity: 'O(1)',
+    spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '🚀 Solution 2: Debounce with Leading Edge Option',
+        timeComplexity: 'O(1)',
+        spaceComplexity: 'O(1)',
+        code: `const debounce = (fn, delay = 300, immediate = false) => {
+  let timeoutId;
+  return function (...args) {
+    const callNow = immediate && !timeoutId;
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => {
+      timeoutId = null;
+      if (!immediate) fn.apply(this, args);
+    }, delay);
+    if (callNow) fn.apply(this, args);
+  };
+};`
+      },
+      {
+        title: '🛑 Solution 3: Debounce with .cancel() Method',
+        timeComplexity: 'O(1)',
+        spaceComplexity: 'O(1)',
+        code: `const debounce = (fn, delay = 300) => {
+  let timeoutId;
+  const debounced = (...args) => {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => fn(...args), delay);
+  };
+  debounced.cancel = () => clearTimeout(timeoutId);
+  return debounced;
+};`
+      }
+    ],
+    defaultInput: { delay: 300 },
+    testCases: [{ input: { delay: 300 }, expected: true }],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Resets timer on every invocation until quiet period expires.', variables: { delay: 300 } }]
+  },
+  {
+    id: 'implement-throttle',
+    number: 53,
+    title: 'Implement Throttle',
+    category: 'Async & Polyfills',
+    difficulty: 'Medium',
+    memoryTrick: '💡 Track lastExec timestamp; execute immediately if Date.now() - lastExec >= limit, else schedule trailing call.',
+    description: 'Implement a throttle(fn, limit) utility that ensures fn is called at most once per limit milliseconds.',
+    examples: [{ input: 'const throttled = throttle(fn, 200)', output: 'Executes at most once every 200ms' }],
+    pseudocode: `function throttle(fn, limit):
+    track lastExec and timeoutId`,
+    jsCode: `const throttle = (fn, limit = 300) => {
+  let timeoutId;
+  let lastExec = 0;
+  return function (...args) {
+    const now = Date.now();
+    const remaining = limit - (now - lastExec);
+    clearTimeout(timeoutId);
+    if (remaining <= 0) {
+      lastExec = now;
+      fn.apply(this, args);
+    } else {
+      timeoutId = setTimeout(() => {
+        lastExec = Date.now();
+        fn.apply(this, args);
+      }, remaining);
+    }
+  };
+};`,
+    timeComplexity: 'O(1)',
+    spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '🚦 Solution 2: Simple In-Flight Flag Throttle',
+        timeComplexity: 'O(1)',
+        spaceComplexity: 'O(1)',
+        code: `const throttle = (fn, limit = 300) => {
+  let waiting = false;
+  return (...args) => {
+    if (waiting) return;
+    fn(...args);
+    waiting = true;
+    setTimeout(() => (waiting = false), limit);
+  };
+};`
+      },
+      {
+        title: '⏱️ Solution 3: Timestamp-Only Leading Throttle',
+        timeComplexity: 'O(1)',
+        spaceComplexity: 'O(1)',
+        code: `const throttle = (fn, limit = 300) => {
+  let lastCall = 0;
+  return (...args) => {
+    const now = Date.now();
+    if (now - lastCall >= limit) {
+      lastCall = now;
+      fn(...args);
+    }
+  };
+};`
+      }
+    ],
+    defaultInput: { limit: 200 },
+    testCases: [{ input: { limit: 200 }, expected: true }],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Rate-limits function execution to once per interval.', variables: { limit: 200 } }]
+  },
+  {
+    id: 'implement-memoize',
+    number: 54,
+    title: 'Implement Memoize',
+    category: 'Async & Polyfills',
+    difficulty: 'Easy',
+    memoryTrick: '💡 Store results in a Map keyed by JSON.stringify(args). Return cached value on repeat calls.',
+    description: 'Write a memoize(fn) higher-order function that caches results for previously seen arguments.',
+    examples: [{ input: 'memoizedAdd(2, 3)', output: '5 (cached on second call)' }],
+    pseudocode: `function memoize(fn):
+    cache = new Map()
+    return (...args) => cache.get(key) ?? cache.set(key, fn(...args))`,
+    jsCode: `const memoize = (fn) => {
+  const cache = new Map();
+  return (...args) => {
+    const key = JSON.stringify(args);
+    if (cache.has(key)) return cache.get(key);
+    const result = fn(...args);
+    cache.set(key, result);
+    return result;
+  };
+};`,
+    timeComplexity: 'O(1) cached',
+    spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '📦 Solution 2: Plain Object Cache',
+        timeComplexity: 'O(1) cached',
+        spaceComplexity: 'O(N)',
+        code: `const memoize = (fn) => {
+  const cache = {};
+  return (...args) => {
+    const key = JSON.stringify(args);
+    return (cache[key] ??= fn(...args));
+  };
+};`
+      },
+      {
+        title: '🔗 Solution 3: Trie-Map Cache (Reference-Safe)',
+        timeComplexity: 'O(K) args',
+        spaceComplexity: 'O(N)',
+        code: `const memoize = (fn) => {
+  const root = new Map();
+  const VALUE = Symbol('val');
+  return (...args) => {
+    let node = root;
+    for (const arg of args) {
+      if (!node.has(arg)) node.set(arg, new Map());
+      node = node.get(arg);
+    }
+    if (!node.has(VALUE)) node.set(VALUE, fn(...args));
+    return node.get(VALUE);
+  };
+};`
+      }
+    ],
+    defaultInput: { a: 2, b: 3 },
+    testCases: [{ input: { a: 2, b: 3 }, expected: 5 }],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Caches computed outputs by serialized arguments.', variables: { result: 5 } }]
+  },
+  {
+    id: 'implement-currying',
+    number: 55,
+    title: 'Implement Function Currying',
+    category: 'Async & Polyfills',
+    difficulty: 'Medium',
+    memoryTrick: '💡 Compare collected args.length against fn.length; if enough args, invoke fn(...args), else return (...more) => curried(...args, ...more).',
+    description: 'Implement a curry(fn) helper so fn(a, b, c) can be invoked as curried(1)(2)(3) or curried(1, 2)(3).',
+    examples: [{ input: 'curry((a, b, c) => a + b + c)(1)(2)(3)', output: '6' }],
+    pseudocode: `function curry(fn):
+    return curried(...args) => args.length >= fn.length ? fn(...args) : (...more) => curried(...args, ...more)`,
+    jsCode: `const curry = (fn) => {
+  const curried = (...args) =>
+    args.length >= fn.length
+      ? fn(...args)
+      : (...moreArgs) => curried(...args, ...moreArgs);
+  return curried;
+};`,
+    timeComplexity: 'O(1)',
+    spaceComplexity: 'O(N) args',
+    alternativeSolutions: [
+      {
+        title: '🔗 Solution 2: Infinite Sum Currying sum(1)(2)(3)()',
+        timeComplexity: 'O(1)',
+        spaceComplexity: 'O(1)',
+        code: `const sumCurry = (a) => (b) => b !== undefined ? sumCurry(a + b) : a;`
+      },
+      {
+        title: '⚡ Solution 3: Dual-Arity f(1)(2) & f(1, 2)',
+        timeComplexity: 'O(1)',
+        spaceComplexity: 'O(1)',
+        code: `const add = (a, b) => (b !== undefined ? a + b : (next) => a + next);`
+      }
+    ],
+    defaultInput: { args: [1, 2, 3] },
+    testCases: [{ input: { args: [1, 2, 3] }, expected: 6 }],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Accumulates arguments until fn.length is reached.', variables: { result: 6 } }]
+  },
+  {
+    id: 'first-non-repeated-char',
+    number: 56,
+    title: 'First Non-Repeated Character',
+    category: 'Strings & Sliding Window',
+    difficulty: 'Easy',
+    memoryTrick: '💡 Build a frequency Map in pass 1, then return the first character with count === 1 in pass 2.',
+    description: 'Given a string, find the first non-repeating character in it and return it (or null if none exists).',
+    examples: [{ input: 'str = "abacddce"', output: '"b"' }],
+    pseudocode: `function firstNonRepeatedCharacter(str):
+    count chars in Map
+    return first char with count === 1`,
+    jsCode: `const firstNonRepeatedCharacter = (str) => {
+  const freq = new Map();
+  for (const ch of str) freq.set(ch, (freq.get(ch) ?? 0) + 1);
+  for (const ch of str) {
+    if (freq.get(ch) === 1) return ch;
+  }
+  return null;
+};`,
+    timeComplexity: 'O(N)',
+    spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '🔍 Solution 2: indexOf === lastIndexOf',
+        timeComplexity: 'O(N²)',
+        spaceComplexity: 'O(1)',
+        code: `const firstNonRepeatedCharacter = (str) =>
+  [...str].find((ch) => str.indexOf(ch) === str.lastIndexOf(ch)) ?? null;`
+      },
+      {
+        title: '📦 Solution 3: Reduce Frequency Object',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const firstNonRepeatedCharacter = (str) => {
+  const counts = [...str].reduce((acc, ch) => ((acc[ch] = (acc[ch] ?? 0) + 1), acc), {});
+  return [...str].find((ch) => counts[ch] === 1) ?? null;
+};`
+      }
+    ],
+    defaultInput: { str: 'abacddce' },
+    testCases: [
+      { input: { str: 'abacddce' }, expected: 'b' },
+      { input: { str: 'aabbcc' }, expected: null }
+    ],
+    stepGenerator: (input) => {
+      const str = input?.str || 'abacddce';
+      const ans = [...str].find((c) => str.indexOf(c) === str.lastIndexOf(c)) ?? null;
+      return [{ stepIndex: 0, description: `First unique char in "${str}" is ${JSON.stringify(ans)}`, variables: { result: ans } }];
+    }
+  },
+  {
+    id: 'find-all-missing-numbers',
+    number: 57,
+    title: 'Find All Missing Numbers in Sorted Array',
+    category: 'Arrays & Hashing',
+    difficulty: 'Easy',
+    memoryTrick: '💡 Compare adjacent elements arr[i] and arr[i+1]; whenever gap > 1, push every integer between them.',
+    description: 'Given a sorted array with potential gaps, return all missing integers between the minimum and maximum elements.',
+    examples: [{ input: 'arr = [1, 2, 4, 7]', output: '[3, 5, 6]' }],
+    pseudocode: `for i = 0 to arr.length - 2:
+    for v = arr[i]+1 to arr[i+1]-1: push v`,
+    jsCode: `const findAllMissingNumbers = (arr) => {
+  const missing = [];
+  for (let i = 0; i < arr.length - 1; i++) {
+    for (let v = arr[i] + 1; v < arr[i + 1]; v++) {
+      missing.push(v);
+    }
+  }
+  return missing;
+};`,
+    timeComplexity: 'O(N + K)',
+    spaceComplexity: 'O(K)',
+    alternativeSolutions: [
+      {
+        title: '📦 Solution 2: Set Range Check (Works Unsorted)',
+        timeComplexity: 'O(N + K)',
+        spaceComplexity: 'O(N)',
+        code: `const findAllMissingNumbers = (arr) => {
+  if (!arr.length) return [];
+  const set = new Set(arr);
+  const [min, max] = [Math.min(...arr), Math.max(...arr)];
+  return Array.from({ length: max - min + 1 }, (_, i) => min + i).filter((n) => !set.has(n));
+};`
+      },
+      {
+        title: '🧩 Solution 3: FlatMap Gap Generator',
+        timeComplexity: 'O(N + K)',
+        spaceComplexity: 'O(K)',
+        code: `const findAllMissingNumbers = (arr) =>
+  arr.slice(0, -1).flatMap((val, i) =>
+    Array.from({ length: Math.max(0, arr[i + 1] - val - 1) }, (_, j) => val + j + 1)
+  );`
+      }
+    ],
+    defaultInput: { arr: [1, 2, 4, 7] },
+    testCases: [
+      { input: { arr: [1, 2, 4, 7] }, expected: [3, 5, 6] },
+      { input: { arr: [4, 5, 6] }, expected: [] }
+    ],
+    stepGenerator: (input) => {
+      const arr = input?.arr || [1, 2, 4, 7];
+      return [{ stepIndex: 0, description: `Scanning gaps in [${arr.join(', ')}]`, array: arr.map((v, i) => ({ value: v, status: 'active', index: i })), variables: { input: arr } }];
+    }
+  },
+  {
+    id: 'array-intersection',
+    number: 58,
+    title: 'Intersection of Two Arrays',
+    category: 'Arrays & Hashing',
+    difficulty: 'Easy',
+    memoryTrick: '💡 Convert arr2 to a Set for O(1) lookups, then filter unique elements of arr1 present in the Set.',
+    description: 'Given two arrays, return an array of their unique intersecting elements.',
+    examples: [{ input: 'arr1 = [1, 2, 3], arr2 = [2, 3, 4]', output: '[2, 3]' }],
+    pseudocode: `set2 = new Set(arr2)
+return [...new Set(arr1)].filter(x => set2.has(x))`,
+    jsCode: `const findIntersection = (arr1, arr2) => {
+  const set2 = new Set(arr2);
+  return [...new Set(arr1)].filter((val) => set2.has(val));
+};`,
+    timeComplexity: 'O(N + M)',
+    spaceComplexity: 'O(N + M)',
+    alternativeSolutions: [
+      {
+        title: '🔍 Solution 2: Filter + Includes (Concise)',
+        timeComplexity: 'O(N · M)',
+        spaceComplexity: 'O(N)',
+        code: `const findIntersection = (arr1, arr2) =>
+  [...new Set(arr1.filter((val) => arr2.includes(val)))];`
+      },
+      {
+        title: '👆 Solution 3: Sorted Two-Pointer Intersection',
+        timeComplexity: 'O(N log N + M log M)',
+        spaceComplexity: 'O(N + M)',
+        code: `const findIntersection = (arr1, arr2) => {
+  const a = [...arr1].sort((x, y) => x - y);
+  const b = [...arr2].sort((x, y) => x - y);
+  const res = new Set();
+  let [i, j] = [0, 0];
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { res.add(a[i]); i++; j++; }
+    else a[i] < b[j] ? i++ : j++;
+  }
+  return [...res];
+};`
+      }
+    ],
+    defaultInput: { arr1: [1, 2, 3], arr2: [2, 3, 4] },
+    testCases: [{ input: { arr1: [1, 2, 3], arr2: [2, 3, 4] }, expected: [2, 3] }],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Used Set for O(1) membership checks across both arrays.', variables: { result: '[2, 3]' } }]
+  },
+  {
+    id: 'find-longest-word',
+    number: 59,
+    title: 'Find Longest Word in Sentence',
+    category: 'Strings & Sliding Window',
+    difficulty: 'Easy',
+    memoryTrick: '💡 Split by whitespace and reduce comparing word.length.',
+    description: 'Given a sentence string, return the longest word in the sentence.',
+    examples: [{ input: 'sentence = "The quick brown fox jumped over the lazy dog"', output: '"jumped"' }],
+    pseudocode: `words = sentence.trim().split(/\s+/)
+return words.reduce((longest, w) => w.length > longest.length ? w : longest, '')`,
+    jsCode: `const findLongestWord = (sentence) =>
+  sentence
+    .trim()
+    .split(/\\s+/)
+    .reduce((longest, word) => (word.length > longest.length ? word : longest), '');`,
+    timeComplexity: 'O(N)',
+    spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '🔁 Solution 2: For-Of Loop',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const findLongestWord = (sentence) => {
+  let longest = '';
+  for (const word of sentence.trim().split(/\\s+/)) {
+    if (word.length > longest.length) longest = word;
+  }
+  return longest;
+};`
+      },
+      {
+        title: '📊 Solution 3: Sort by Descending Length',
+        timeComplexity: 'O(W log W)',
+        spaceComplexity: 'O(N)',
+        code: `const findLongestWord = (sentence) =>
+  sentence.trim().split(/\\s+/).sort((a, b) => b.length - a.length)[0] ?? '';`
+      }
+    ],
+    defaultInput: { sentence: 'The quick brown fox jumped over the lazy dog' },
+    testCases: [{ input: { sentence: 'The quick brown fox jumped over the lazy dog' }, expected: 'jumped' }],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Found longest word "jumped" (length 6).', variables: { longest: 'jumped' } }]
+  },
+  {
+    id: 'retry-api-call',
+    number: 60,
+    title: 'Retry API Call with Delay',
+    category: 'Async & Polyfills',
+    difficulty: 'Medium',
+    memoryTrick: '💡 Loop attempt = 1..retries with try/catch; if attempt === retries throw error, else await delay.',
+    description: 'Implement an async retryApiCall helper that retries a failing fetch request up to N times with a delay between attempts.',
+    examples: [{ input: 'retryApiCall({ url: "/api/data", retries: 3, delay: 1000 })', output: 'Resolves JSON data or throws after 3 attempts' }],
+    pseudocode: `for attempt = 1 to retries:
+    try fetch -> return json
+    catch -> if last attempt throw; else await sleep(delay)`,
+    jsCode: `const retryApiCall = async ({
+  url,
+  method = 'GET',
+  body = null,
+  headers = {},
+  retries = 3,
+  delay = 1000
+}) => {
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: body ? JSON.stringify(body) : null
+      });
+      if (!response.ok) throw new Error(\`API failed: \${response.status}\`);
+      return await response.json();
+    } catch (error) {
+      if (attempt === retries) throw error;
+      await new Promise((res) => setTimeout(res, delay));
+    }
+  }
+};`,
+    timeComplexity: 'O(R) retries',
+    spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '🌀 Solution 2: Recursive Retry Helper',
+        timeComplexity: 'O(R) retries',
+        spaceComplexity: 'O(R) stack',
+        code: `const retryFn = async (fn, retries = 3, delay = 1000) => {
+  try {
+    return await fn();
+  } catch (err) {
+    if (retries <= 1) throw err;
+    await new Promise((res) => setTimeout(res, delay));
+    return retryFn(fn, retries - 1, delay);
+  }
+};`
+      },
+      {
+        title: '📈 Solution 3: Exponential Backoff Retry',
+        timeComplexity: 'O(R) retries',
+        spaceComplexity: 'O(1)',
+        code: `const retryWithBackoff = async (fn, retries = 3, baseDelay = 500) => {
+  for (let i = 0; i < retries; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (i === retries - 1) throw err;
+      await new Promise((res) => setTimeout(res, baseDelay * 2 ** i));
+    }
+  }
+};`
+      }
+    ],
+    defaultInput: { retries: 3, delay: 1000 },
+    testCases: [{ input: { retries: 3 }, expected: true }],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Retries failed requests up to N attempts with async delay.', variables: { retries: 3 } }]
+  },
+  {
+    id: 'reverse-linked-list',
+    number: 61,
+    title: 'Reverse Linked List',
+    category: 'Linked Lists',
+    difficulty: 'Easy',
+    memoryTrick: '💡 Keep prev = null, curr = head. Save next, point curr.next = prev, advance [prev, curr] = [curr, next].',
+    description: 'Reverse a singly linked list and return the new head.',
+    examples: [{ input: '1 -> 2 -> 3 -> null', output: '3 -> 2 -> 1 -> null' }],
+    pseudocode: `prev = null, curr = head
+while curr: [curr.next, prev, curr] = [prev, curr, curr.next]
+return prev`,
+    jsCode: `const reverseList = (head) => {
+  let prev = null;
+  let curr = head;
+  while (curr) {
+    const next = curr.next;
+    curr.next = prev;
+    prev = curr;
+    curr = next;
+  }
+  return prev;
+};`,
+    timeComplexity: 'O(N)',
+    spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '🌀 Solution 2: Recursive Reversal',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const reverseList = (head) => {
+  if (!head || !head.next) return head;
+  const newHead = reverseList(head.next);
+  head.next.next = head;
+  head.next = null;
+  return newHead;
+};`,
+      },
+      {
+        title: '✨ Solution 3: ES6 Destructuring Swap Loop',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(1)',
+        code: `const reverseList = (head) => {
+  let [prev, curr] = [null, head];
+  while (curr) {
+    [curr.next, prev, curr] = [prev, curr, curr.next];
+  }
+  return prev;
+};`
+      }
+    ],
+    defaultInput: { list: [1, 2, 3, 4] },
+    testCases: [{ input: { list: [1, 2, 3, 4] }, expected: [4, 3, 2, 1] }],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Reversed node pointers iteratively in O(1) space.', variables: { result: '[4, 3, 2, 1]' } }]
+  },
+  {
+    id: 'detect-linked-list-cycle',
+    number: 62,
+    title: 'Detect Cycle in Linked List',
+    category: 'Linked Lists',
+    difficulty: 'Easy',
+    memoryTrick: '💡 Floyd’s Tortoise & Hare: slow moves 1 step, fast moves 2 steps. If they meet, a cycle exists!',
+    description: 'Given the head of a linked list, determine if the linked list has a cycle in it.',
+    examples: [{ input: '3 -> 2 -> 0 -> -4 (tail connects to node 2)', output: 'true' }],
+    pseudocode: `slow = head, fast = head
+while fast and fast.next:
+    slow = slow.next; fast = fast.next.next
+    if slow === fast return true
+return false`,
+    jsCode: `const hasCycle = (head) => {
+  let [slow, fast] = [head, head];
+  while (fast && fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+    if (slow === fast) return true;
+  }
+  return false;
+};`,
+    timeComplexity: 'O(N)',
+    spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '📦 Solution 2: Set of Visited Nodes',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const hasCycle = (head) => {
+  const seen = new Set();
+  let curr = head;
+  while (curr) {
+    if (seen.has(curr)) return true;
+    seen.add(curr);
+    curr = curr.next;
+  }
+  return false;
+};`
+      },
+      {
+        title: '🏷️ Solution 3: Node Tagging (Mutating)',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(1)',
+        code: `const hasCycle = (head) => {
+  let curr = head;
+  while (curr) {
+    if (curr.visited) return true;
+    curr.visited = true;
+    curr = curr.next;
+  }
+  return false;
+};`
+      }
+    ],
+    defaultInput: { hasCycle: true },
+    testCases: [{ input: { hasCycle: false }, expected: false }],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Slow & fast pointers check for cycle intersection.', variables: { cycle: false } }]
+  },
+  {
+    id: 'max-depth-binary-tree',
+    number: 63,
+    title: 'Maximum Depth of Binary Tree',
+    category: 'Trees & Graphs',
+    difficulty: 'Easy',
+    memoryTrick: '💡 Recursive DFS: 1 + Math.max(maxDepth(root.left), maxDepth(root.right)).',
+    description: 'Given the root of a binary tree, return its maximum depth (number of nodes along the longest path from root to leaf).',
+    examples: [{ input: 'root = [3, 9, 20, null, null, 15, 7]', output: '3' }],
+    pseudocode: `if !root return 0
+return 1 + max(maxDepth(root.left), maxDepth(root.right))`,
+    jsCode: `const maxDepth = (root) =>
+  !root ? 0 : 1 + Math.max(maxDepth(root.left), maxDepth(root.right));`,
+    timeComplexity: 'O(N)',
+    spaceComplexity: 'O(H)',
+    alternativeSolutions: [
+      {
+        title: '📚 Solution 2: Iterative BFS (Level Count)',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(W)',
+        code: `const maxDepth = (root) => {
+  if (!root) return 0;
+  const queue = [root];
+  let depth = 0;
+  while (queue.length) {
+    const size = queue.length;
+    for (let i = 0; i < size; i++) {
+      const node = queue.shift();
+      if (node.left) queue.push(node.left);
+      if (node.right) queue.push(node.right);
+    }
+    depth++;
+  }
+  return depth;
+};`
+      },
+      {
+        title: '🧭 Solution 3: Iterative DFS Stack',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(H)',
+        code: `const maxDepth = (root) => {
+  if (!root) return 0;
+  const stack = [[root, 1]];
+  let max = 0;
+  while (stack.length) {
+    const [node, d] = stack.pop();
+    max = Math.max(max, d);
+    if (node.left) stack.push([node.left, d + 1]);
+    if (node.right) stack.push([node.right, d + 1]);
+  }
+  return max;
+};`
+      }
+    ],
+    defaultInput: { tree: [3, 9, 20, null, null, 15, 7] },
+    testCases: [{ input: { tree: [3, 9, 20, null, null, 15, 7] }, expected: 3 }],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Computed max depth = 3 via recursive DFS.', variables: { maxDepth: 3 } }]
+  },
+  {
+    id: 'binary-tree-level-order',
+    number: 64,
+    title: 'Binary Tree Level Order Traversal',
+    category: 'Trees & Graphs',
+    difficulty: 'Medium',
+    memoryTrick: '💡 BFS Queue: snapshot levelSize = queue.length at each level, dequeue levelSize nodes, enqueue children.',
+    description: 'Given the root of a binary tree, return the level order traversal of its nodes values (from left to right, level by level).',
+    examples: [{ input: 'root = [3, 9, 20, null, null, 15, 7]', output: '[[3], [9, 20], [15, 7]]' }],
+    pseudocode: `queue = [root]
+while queue.length: process queue.length items into level[]`,
+    jsCode: `const levelOrder = (root) => {
+  if (!root) return [];
+  const result = [];
+  const queue = [root];
+  while (queue.length) {
+    const levelSize = queue.length;
+    const level = [];
+    for (let i = 0; i < levelSize; i++) {
+      const node = queue.shift();
+      level.push(node.val);
+      if (node.left) queue.push(node.left);
+      if (node.right) queue.push(node.right);
+    }
+    result.push(level);
+  }
+  return result;
+};`,
+    timeComplexity: 'O(N)',
+    spaceComplexity: 'O(N)',
+    alternativeSolutions: [
+      {
+        title: '🌀 Solution 2: Recursive DFS with Depth Index',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(H)',
+        code: `const levelOrder = (root) => {
+  const res = [];
+  const dfs = (node, depth = 0) => {
+    if (!node) return;
+    (res[depth] ??= []).push(node.val);
+    dfs(node.left, depth + 1);
+    dfs(node.right, depth + 1);
+  };
+  dfs(root);
+  return res;
+};`
+      },
+      {
+        title: '⚡ Solution 3: Functional Queue Level Batching',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const levelOrder = (root) => {
+  const res = [];
+  let level = root ? [root] : [];
+  while (level.length) {
+    res.push(level.map((n) => n.val));
+    level = level.flatMap((n) => [n.left, n.right].filter(Boolean));
+  }
+  return res;
+};`
+      }
+    ],
+    defaultInput: { tree: [3, 9, 20, null, null, 15, 7] },
+    testCases: [{ input: { tree: [3, 9, 20, null, null, 15, 7] }, expected: [[3], [9, 20], [15, 7]] }],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Traversed tree level-by-level into [[3], [9, 20], [15, 7]].', variables: { levels: 3 } }]
+  },
+  {
+    id: 'lru-cache',
+    number: 65,
+    title: 'LRU Cache',
+    category: 'Object Manipulation',
+    difficulty: 'Medium',
+    memoryTrick: '💡 JavaScript Map preserves insertion order! Delete & re-insert on get/put to mark most recently used; evict map.keys().next().value.',
+    description: 'Design a Least Recently Used (LRU) Cache with O(1) get(key) and put(key, value) operations.',
+    examples: [{ input: 'cap=2; put(1,1); put(2,2); get(1); put(3,3); get(2)', output: '-1 (key 2 evicted)' }],
+    pseudocode: `use Map: on get/put delete and re-set key; if size > capacity delete oldest key`,
+    jsCode: `class LRUCache {
+  constructor(capacity) {
+    this.capacity = capacity;
+    this.cache = new Map();
+  }
+  get(key) {
+    if (!this.cache.has(key)) return -1;
+    const val = this.cache.get(key);
+    this.cache.delete(key);
+    this.cache.set(key, val);
+    return val;
+  }
+  put(key, value) {
+    if (this.cache.has(key)) this.cache.delete(key);
+    this.cache.set(key, value);
+    if (this.cache.size > this.capacity) {
+      this.cache.delete(this.cache.keys().next().value);
+    }
+  }
+}`,
+    timeComplexity: 'O(1)',
+    spaceComplexity: 'O(C)',
+    alternativeSolutions: [
+      {
+        title: '🏭 Solution 2: Functional Factory with Map',
+        timeComplexity: 'O(1)',
+        spaceComplexity: 'O(C)',
+        code: `const createLRUCache = (capacity) => {
+  const cache = new Map();
+  return {
+    get(key) {
+      if (!cache.has(key)) return -1;
+      const val = cache.get(key);
+      cache.delete(key);
+      cache.set(key, val);
+      return val;
+    },
+    put(key, val) {
+      cache.delete(key);
+      cache.set(key, val);
+      if (cache.size > capacity) cache.delete(cache.keys().next().value);
+    }
+  };
+};`
+      },
+      {
+        title: '🔗 Solution 3: Array Order Tracking',
+        timeComplexity: 'O(C)',
+        spaceComplexity: 'O(C)',
+        code: `class LRUCache {
+  constructor(capacity) {
+    this.capacity = capacity;
+    this.map = {};
+    this.order = [];
+  }
+  get(key) {
+    if (!(key in this.map)) return -1;
+    this.order = [...this.order.filter((k) => k !== key), key];
+    return this.map[key];
+  }
+  put(key, val) {
+    if (key in this.map) this.order = this.order.filter((k) => k !== key);
+    else if (this.order.length >= this.capacity) delete this.map[this.order.shift()];
+    this.map[key] = val;
+    this.order.push(key);
+  }
+}`
+      }
+    ],
+    defaultInput: { capacity: 2 },
+    testCases: [{ input: { capacity: 2 }, expected: -1 }],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Map maintains recency order in O(1) for get & put.', variables: { capacity: 2 } }]
+  },
+  {
+    id: 'number-of-islands',
+    number: 66,
+    title: 'Number of Islands',
+    category: 'Trees & Graphs',
+    difficulty: 'Medium',
+    memoryTrick: '💡 Grid DFS: iterate cells; when grid[r][c] === "1", increment count and flood-fill ("0") all 4 neighbors.',
+    description: 'Given an m x n 2D binary grid representing a map of "1"s (land) and "0"s (water), return the number of islands.',
+    examples: [{ input: 'grid = [["1","1","0"],["1","1","0"],["0","0","1"]]', output: '2' }],
+    pseudocode: `for r, c: if grid[r][c] === '1': count++; dfsSink(r, c)`,
+    jsCode: `const numIslands = (grid) => {
+  let count = 0;
+  const rows = grid.length;
+  const cols = grid[0]?.length ?? 0;
+
+  const dfs = (r, c) => {
+    if (r < 0 || c < 0 || r >= rows || c >= cols || grid[r][c] === '0') return;
+    grid[r][c] = '0';
+    dfs(r + 1, c);
+    dfs(r - 1, c);
+    dfs(r, c + 1);
+    dfs(r, c - 1);
+  };
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (grid[r][c] === '1') {
+        count++;
+        dfs(r, c);
+      }
+    }
+  }
+  return count;
+};`,
+    timeComplexity: 'O(M · N)',
+    spaceComplexity: 'O(M · N)',
+    alternativeSolutions: [
+      {
+        title: '📚 Solution 2: Iterative BFS Queue',
+        timeComplexity: 'O(M · N)',
+        spaceComplexity: 'O(min(M, N))',
+        code: `const numIslands = (grid) => {
+  let count = 0;
+  const [rows, cols] = [grid.length, grid[0]?.length ?? 0];
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (grid[r][c] !== '1') continue;
+      count++;
+      grid[r][c] = '0';
+      const queue = [[r, c]];
+      while (queue.length) {
+        const [cr, cc] = queue.shift();
+        for (const [dr, dc] of dirs) {
+          const [nr, nc] = [cr + dr, cc + dc];
+          if (nr >= 0 && nc >= 0 && nr < rows && nc < cols && grid[nr][nc] === '1') {
+            grid[nr][nc] = '0';
+            queue.push([nr, nc]);
+          }
+        }
+      }
+    }
+  }
+  return count;
+};`
+      },
+      {
+        title: '🛡️ Solution 3: Non-Mutating Visited Set DFS',
+        timeComplexity: 'O(M · N)',
+        spaceComplexity: 'O(M · N)',
+        code: `const numIslands = (grid) => {
+  const visited = new Set();
+  const [rows, cols] = [grid.length, grid[0]?.length ?? 0];
+  const dfs = (r, c) => {
+    const key = \`\${r},\${c}\`;
+    if (r < 0 || c < 0 || r >= rows || c >= cols || grid[r][c] === '0' || visited.has(key)) return;
+    visited.add(key);
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => dfs(r + dr, c + dc));
+  };
+  let count = 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (grid[r][c] === '1' && !visited.has(\`\${r},\${c}\`)) { count++; dfs(r, c); }
+    }
+  }
+  return count;
+};`
+      }
+    ],
+    defaultInput: { grid: [['1', '1', '0'], ['1', '1', '0'], ['0', '0', '1']] },
+    testCases: [{ input: { grid: [['1', '1', '0'], ['1', '1', '0'], ['0', '0', '1']] }, expected: 2 }],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Flood-filled connected land components -> 2 islands.', variables: { islands: 2 } }]
+  },
+  {
+    id: 'climbing-stairs',
+    number: 67,
+    title: 'Climbing Stairs (DP)',
+    category: 'Dynamic Programming',
+    difficulty: 'Easy',
+    memoryTrick: '💡 Fibonacci DP: ways(n) = ways(n-1) + ways(n-2) with O(1) space using two rolling variables.',
+    description: 'You are climbing a staircase of n steps. Each time you can climb 1 or 2 steps. How many distinct ways can you climb to the top?',
+    examples: [
+      { input: 'n = 3', output: '3 (1+1+1, 1+2, 2+1)' },
+      { input: 'n = 5', output: '8' }
+    ],
+    pseudocode: `prev2 = 1, prev1 = 2
+for i = 3 to n: [prev2, prev1] = [prev1, prev1 + prev2]
+return prev1`,
+    jsCode: `const climbStairs = (n) => {
+  if (n <= 2) return n;
+  let [prev2, prev1] = [1, 2];
+  for (let i = 3; i <= n; i++) {
+    [prev2, prev1] = [prev1, prev1 + prev2];
+  }
+  return prev1;
+};`,
+    timeComplexity: 'O(N)',
+    spaceComplexity: 'O(1)',
+    alternativeSolutions: [
+      {
+        title: '📦 Solution 2: Tabulation DP Array',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const climbStairs = (n) => {
+  const dp = [0, 1, 2];
+  for (let i = 3; i <= n; i++) dp[i] = dp[i - 1] + dp[i - 2];
+  return dp[n];
+};`
+      },
+      {
+        title: '🧠 Solution 3: Top-Down Memoization',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(N)',
+        code: `const climbStairs = (n, memo = {}) => {
+  if (n <= 2) return n;
+  return (memo[n] ??= climbStairs(n - 1, memo) + climbStairs(n - 2, memo));
+};`
+      }
+    ],
+    defaultInput: { n: 5 },
+    testCases: [
+      { input: { n: 2 }, expected: 2 },
+      { input: { n: 3 }, expected: 3 },
+      { input: { n: 5 }, expected: 8 }
+    ],
+    stepGenerator: (input) => {
+      const n = input?.n ?? 5;
+      let [a, b] = [1, 2];
+      for (let i = 3; i <= n; i++) [a, b] = [b, a + b];
+      const res = n <= 2 ? n : b;
+      return [{ stepIndex: 0, description: `Distinct ways to climb ${n} stairs = ${res}`, variables: { n, ways: res } }];
+    }
+  },
+  {
+    id: 'custom-get-elements-by-class-name',
+    number: 68,
+    title: 'DOM: Custom getElementsByClassName',
+    category: 'Trees & Graphs',
+    difficulty: 'Medium',
+    memoryTrick: '💡 Treat the DOM as an N-ary tree: check node.classList?.contains(className) and recurse over node.children.',
+    description: 'Implement a custom getElementsByClassName(root, className) that traverses a DOM tree and returns all matching elements.',
+    examples: [{ input: 'getElementsByClassNameCustom(root, "active")', output: '[el1, el2]' }],
+    pseudocode: `function traverse(node):
+    if node.classList.contains(className) push node
+    for child of node.children: traverse(child)`,
+    jsCode: `const getElementsByClassNameCustom = (root, className) => {
+  const result = [];
+  const traverse = (node) => {
+    if (!node) return;
+    if (node.classList?.contains(className)) result.push(node);
+    for (const child of node.children ?? []) traverse(child);
+  };
+  traverse(root);
+  return result;
+};`,
+    timeComplexity: 'O(N)',
+    spaceComplexity: 'O(H)',
+    alternativeSolutions: [
+      {
+        title: '📚 Solution 2: Iterative BFS Queue',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(W)',
+        code: `const getElementsByClassNameCustom = (root, className) => {
+  const result = [];
+  const queue = root ? [root] : [];
+  while (queue.length) {
+    const node = queue.shift();
+    if (node.classList?.contains(className)) result.push(node);
+    queue.push(...(node.children ?? []));
+  }
+  return result;
+};`
+      },
+      {
+        title: '🌀 Solution 3: Pure Functional FlatMap',
+        timeComplexity: 'O(N)',
+        spaceComplexity: 'O(H)',
+        code: `const getElementsByClassNameCustom = (root, className) =>
+  !root
+    ? []
+    : [
+        ...(root.classList?.contains(className) ? [root] : []),
+        ...[...(root.children ?? [])].flatMap((child) =>
+          getElementsByClassNameCustom(child, className)
+        )
+      ];`
+      }
+    ],
+    defaultInput: { className: 'active' },
+    testCases: [{ input: { className: 'active' }, expected: ['btn', 'card'] }],
+    stepGenerator: () => [{ stepIndex: 0, description: 'Traversed DOM tree collecting nodes matching className.', variables: { matched: 2 } }]
+  }
 ];

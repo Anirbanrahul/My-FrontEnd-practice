@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 
-const DIFFICULTIES = ['All', 'Easy', 'Medium'];
+const DIFFICULTIES = ['All', 'Easy', 'Medium', 'Hard'];
 
 const ProblemSelector = ({ problems, activeProblemId, onSelectProblem, completedIds = [] }) => {
   const [searchTerm, setSearchTerm] = useState('');

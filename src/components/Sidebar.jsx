@@ -6,9 +6,9 @@ export const COMPONENT_LIST = [
   { path: '/ui-internal-view', name: 'UI & Internal Code View', category: 'UI Code Hub', tag: 'Dual View' },
 
   // FE Questions Bible & DSA
-  { path: '/fe-questions', name: 'Front End Questions Practice', category: 'FE Bible', tag: '450+ Q&A' },
+  { path: '/fe-questions', name: 'Front End Questions Practice', category: 'FE Bible', tag: '530+ Q&A' },
   { path: '/quiz', name: 'Frontend Speed Quiz', category: 'FE Bible', tag: '30s Timer/20Q' },
-  { path: '/dsa-practice', name: 'DSA Visualizer Hub', category: 'DSA Practice', tag: '43 Problems' },
+  { path: '/dsa-practice', name: 'DSA Visualizer Hub', category: 'DSA Practice', tag: '68 Problems' },
 
   // UI Components
   { path: '/tabs', name: 'Tabs', category: 'UI Components', tag: 'Basic' },
